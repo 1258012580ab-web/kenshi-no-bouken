@@ -18,6 +18,8 @@ button{font:inherit;color:inherit}
 h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950;letter-spacing:.02em}
 .sub{font-size:.76rem;color:var(--muted);margin-top:4px;font-weight:700}
 .pill{white-space:nowrap;border-radius:999px;padding:8px 12px;background:#fff;border:1px solid var(--line);font-size:.83rem;font-weight:900;box-shadow:0 2px 0 #00000008}
+.headerPills{display:grid;justify-items:end;gap:4px}
+.comboPill{padding:6px 9px;background:#fff6d9;border-color:#ead8a0;color:#80641f;font-size:.7rem}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 18px #4d433412;margin:10px 0;padding:13px 14px}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
 .sectionHead strong{font-size:.94rem}
@@ -80,7 +82,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 .dialogIcon{font-size:3rem}.dialog h2{font-size:1.5rem;margin:8px 0}.dialog p{line-height:1.6;color:#596d74;font-weight:750}
 .dialog .action{margin-top:8px;background:#e0a92f;color:#2b3332;box-shadow:0 3px 0 #b58727}
 .note{text-align:center;color:#718087;font-size:.68rem;font-weight:700;margin:8px 0 0}
-@media(max-width:380px){body{padding-left:9px;padding-right:9px}.card{padding:11px}.stands{gap:4px}.stand{min-height:70px;padding:4px}.lot{padding:5px;gap:1px}.taxi{min-width:28px;min-height:29px}.pill{padding:7px 9px;font-size:.75rem}}
+@media(max-width:380px){body{padding-left:9px;padding-right:9px}.card{padding:11px}.stands{gap:4px}.stand{min-height:70px;padding:4px}.lot{padding:5px;gap:1px}.taxi{min-width:28px;min-height:29px}.pill{padding:7px 9px;font-size:.75rem}.comboPill{padding:6px 8px;font-size:.68rem}}
 @media(min-width:700px){body{padding-top:24px}.card{padding:15px 17px}.lot{width:min(100%,430px)}}
 </style>
 </head>
@@ -88,7 +90,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 <main class="app">
   <header class="top">
     <div class="brand"><div class="brandIcon" aria-hidden="true">🚕</div><div><h1>まちのりタクシー</h1><div class="sub">色を合わせて、お客さんをおとどけ！</div></div></div>
-    <div class="pill" id="progress">0 / 100 人</div>
+    <div class="headerPills"><div class="pill" id="progress">0 / 100 人</div><div class="pill comboPill" id="combo">✨ 0コンボ</div></div>
   </header>
 
   <section class="card" aria-label="お客さんの列">
@@ -99,7 +101,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   </section>
 
   <section class="card">
-    <p class="instructions" id="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは10人乗り、乗り場は4台まで！</p>
+    <p class="instructions" id="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。同じ色が続くとコンボ！タクシーは10人乗り、乗り場は4台まで！</p>
   </section>
 
   <section class="card difficultyRow" aria-label="難易度を選ぶ">
@@ -108,9 +110,9 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
       <option value="easy">かんたん</option>
       <option value="normal" selected>ふつう</option>
       <option value="hard">むずかしい</option>
-      <option value="jam1">パンパン1</option>
-      <option value="jam2">パンパン2</option>
-      <option value="jam3">パンパン3</option>
+      <option value="jam1">うまってる1</option>
+      <option value="jam2">うまってる2</option>
+      <option value="jam3">うまってる3</option>
     </select>
     <span class="difficultyInfo" id="difficultyInfo">タクシー10台・お客さん100人</span>
   </section>
@@ -153,9 +155,9 @@ const difficultySettings={
   easy:{label:"かんたん",capacity:10,taxis:{red:2,blue:2,yellow:2,green:2},minBlocked:2},
   normal:{label:"ふつう",capacity:10,taxis:{red:3,blue:3,yellow:2,green:2},minBlocked:4},
   hard:{label:"むずかしい",capacity:10,taxis:{red:3,blue:3,yellow:3,green:3},minBlocked:6},
-  jam1:{label:"パンパン1",capacity:8,taxis:{red:4,blue:4,yellow:4,green:3},minBlocked:7,lotPacked:true},
-  jam2:{label:"パンパン2",capacity:6,taxis:{red:5,blue:5,yellow:5,green:5},minBlocked:11,lotPacked:true},
-  jam3:{label:"パンパン3",capacity:4,taxis:{red:8,blue:8,yellow:7,green:7},minBlocked:18,lotPacked:true}
+  jam1:{label:"うまってる1",capacity:8,taxis:{red:4,blue:4,yellow:4,green:3},minBlocked:7,lotPacked:true},
+  jam2:{label:"うまってる2",capacity:6,taxis:{red:5,blue:5,yellow:5,green:5},minBlocked:11,lotPacked:true},
+  jam3:{label:"うまってる3",capacity:4,taxis:{red:8,blue:8,yellow:7,green:7},minBlocked:18,lotPacked:true}
 };
 const directionChoices=[
   {dr:-1,dc:0,arrow:"↑"},{dr:1,dc:0,arrow:"↓"},
@@ -163,7 +165,7 @@ const directionChoices=[
 ];
 const fullModeDirectionPairs=[["↑","←"],["↑","→"],["↓","←"],["↓","→"]]
   .map(pair=>directionChoices.filter(direction=>pair.includes(direction.arrow)));
-let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,busy=false,toastTimer=0,finished=false,roundToken=0;
+let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,comboStreak=0,bestCombo=0,lastBoardColor=null,busy=false,toastTimer=0,finished=false,roundToken=0;
 const $=id=>document.getElementById(id);
 const layoutHistory=readHistory("machinori-layouts-v1");
 const queueHistory=readHistory("machinori-queues-v1");
@@ -251,8 +253,8 @@ function updateDifficultyInfo(){
   const taxiCount=Object.values(settings.taxis).reduce((sum,count)=>sum+count,0);
   currentCapacity=settings.capacity;
   totalPassengers=taxiCount*currentCapacity;
-  $("difficultyInfo").textContent=settings.label+"・"+(settings.lotPacked?"駐車場パンパン・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
-  $("instructions").textContent="矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは1台"+currentCapacity+"人乗り、乗り場は4台まで！";
+  $("difficultyInfo").textContent=settings.label+"・"+(settings.lotPacked?"駐車場がうまってる・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
+  $("instructions").textContent="矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。同じ色が続くとコンボ！タクシーは1台"+currentCapacity+"人乗り、乗り場は4台まで！";
 }
 function showToast(text){
   $("toast").textContent=text;$("toast").classList.add("show");
@@ -278,6 +280,7 @@ function drawQueue(){
   if(queue.length){const p=palette[queue[0]];next.innerHTML='<i class="dot" style="--dot:'+p.color+'"></i>先頭のお客さん：'+p.name}
   else{next.textContent="お客さんはみんな乗ったよ！"}
   $("progress").textContent=boarded+" / "+totalPassengers+" 人";
+  $("combo").textContent="✨ "+(comboStreak>=2?comboStreak:0)+"コンボ・最高 "+bestCombo;
   $("queueFill").style.width=(boarded/totalPassengers*100)+"%";
 }
 function drawLot(){
@@ -356,7 +359,11 @@ function processBoarding(){
     if(finished){busy=false;return}
     const taxi=bays[bayIndex];
     if(!taxi||taxi.color!==queue[0]){busy=false;processBoarding();return}
+    const boardedColor=queue[0];
     queue.shift();boarded++;taxi.load++;
+    comboStreak=boardedColor===lastBoardColor?comboStreak+1:1;
+    lastBoardColor=boardedColor;
+    if(comboStreak>=2)bestCombo=Math.max(bestCombo,comboStreak);
     let left="";let right="";
     if(queue.length){left=palette[taxi.color].name;right=palette[queue[0]].name}
     render();
@@ -375,7 +382,7 @@ function finish(won){
   if(finished)return;finished=true;
   $("dialogIcon").textContent=won?"🎉":"🫧";
   $("dialogTitle").textContent=won?"みんな乗れた！":"タクシーが足りないみたい";
-  $("dialogText").textContent=won?"町のみんなを送り届けたよ。タクシーの順番、ばっちり！":"乗り場がいっぱいで、先頭のお客さんに合うタクシーを入れられないみたい。もう一度、順番を考えてみよう。";
+  $("dialogText").textContent=won?"町のみんなを送り届けたよ。最高"+bestCombo+"コンボ！":"乗り場がいっぱいで、先頭のお客さんに合うタクシーを入れられないみたい。もう一度、順番を考えてみよう。";
   $("overlay").classList.add("open");
 }
 function resetGame(){
@@ -385,7 +392,7 @@ function resetGame(){
   const allTaxis=makeRandomLayout(difficulty);
   queue=makeQueue(allTaxis,difficulty);
   bays=[];lotTaxis=allTaxis;
-  boarded=0;busy=false;finished=false;
+  boarded=0;comboStreak=0;bestCombo=0;lastBoardColor=null;busy=false;finished=false;
   updateDifficultyInfo();
   $("overlay").classList.remove("open");$("message").textContent="まずは矢印を見てみよう";
   render();
