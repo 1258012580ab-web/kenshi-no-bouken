@@ -153,9 +153,9 @@ const difficultySettings={
   easy:{label:"かんたん",capacity:10,taxis:{red:2,blue:2,yellow:2,green:2},minBlocked:2},
   normal:{label:"ふつう",capacity:10,taxis:{red:3,blue:3,yellow:2,green:2},minBlocked:4},
   hard:{label:"むずかしい",capacity:10,taxis:{red:3,blue:3,yellow:3,green:3},minBlocked:6},
-  jam1:{label:"パンパン1",capacity:8,taxis:{red:4,blue:4,yellow:4,green:3},minBlocked:7,startFull:true},
-  jam2:{label:"パンパン2",capacity:6,taxis:{red:5,blue:5,yellow:5,green:5},minBlocked:11,startFull:true},
-  jam3:{label:"パンパン3",capacity:4,taxis:{red:8,blue:8,yellow:7,green:7},minBlocked:18,startFull:true}
+  jam1:{label:"パンパン1",capacity:8,taxis:{red:4,blue:4,yellow:4,green:3},minBlocked:7,lotPacked:true},
+  jam2:{label:"パンパン2",capacity:6,taxis:{red:5,blue:5,yellow:5,green:5},minBlocked:11,lotPacked:true},
+  jam3:{label:"パンパン3",capacity:4,taxis:{red:8,blue:8,yellow:7,green:7},minBlocked:18,lotPacked:true}
 };
 const directionChoices=[
   {dr:-1,dc:0,arrow:"↑"},{dr:1,dc:0,arrow:"↓"},
@@ -182,7 +182,7 @@ function taxiSignature(taxis){
 }
 function makeTaxiCandidate(difficulty){
   const settings=difficultySettings[difficulty],colors=[];
-  const choices=settings.startFull
+  const choices=settings.lotPacked
     ?fullModeDirectionPairs[Math.floor(Math.random()*fullModeDirectionPairs.length)]
     :directionChoices;
   for(const color in settings.taxis)for(let i=0;i<settings.taxis[color];i++)colors.push(color);
@@ -251,7 +251,7 @@ function updateDifficultyInfo(){
   const taxiCount=Object.values(settings.taxis).reduce((sum,count)=>sum+count,0);
   currentCapacity=settings.capacity;
   totalPassengers=taxiCount*currentCapacity;
-  $("difficultyInfo").textContent=settings.label+"・"+(settings.startFull?"乗り場満車・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
+  $("difficultyInfo").textContent=settings.label+"・"+(settings.lotPacked?"駐車場パンパン・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
   $("instructions").textContent="矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは1台"+currentCapacity+"人乗り、乗り場は4台まで！";
 }
 function showToast(text){
@@ -384,17 +384,11 @@ function resetGame(){
   currentCapacity=settings.capacity;
   const allTaxis=makeRandomLayout(difficulty);
   queue=makeQueue(allTaxis,difficulty);
-  if(settings.startFull){
-    const starting=shuffle(Object.keys(palette)).map(color=>shuffle(allTaxis.filter(t=>t.color===color))[0]);
-    const startingIds=new Set(starting.map(t=>t.id));
-    bays=starting.map(t=>({id:t.id,color:t.color,load:0}));
-    lotTaxis=allTaxis.filter(t=>!startingIds.has(t.id));
-  }else{bays=[];lotTaxis=allTaxis}
+  bays=[];lotTaxis=allTaxis;
   boarded=0;busy=false;finished=false;
   updateDifficultyInfo();
   $("overlay").classList.remove("open");$("message").textContent="まずは矢印を見てみよう";
   render();
-  if(settings.startFull)processBoarding();
 }
 $("reset").addEventListener("click",resetGame);
 $("playAgain").addEventListener("click",resetGame);
