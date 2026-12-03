@@ -161,6 +161,8 @@ const directionChoices=[
   {dr:-1,dc:0,arrow:"↑"},{dr:1,dc:0,arrow:"↓"},
   {dr:0,dc:-1,arrow:"←"},{dr:0,dc:1,arrow:"→"}
 ];
+const fullModeDirectionPairs=[["↑","←"],["↑","→"],["↓","←"],["↓","→"]]
+  .map(pair=>directionChoices.filter(direction=>pair.includes(direction.arrow)));
 let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,busy=false,toastTimer=0,finished=false,roundToken=0;
 const $=id=>document.getElementById(id);
 const layoutHistory=readHistory("machinori-layouts-v1");
@@ -180,11 +182,14 @@ function taxiSignature(taxis){
 }
 function makeTaxiCandidate(difficulty){
   const settings=difficultySettings[difficulty],colors=[];
+  const choices=settings.startFull
+    ?fullModeDirectionPairs[Math.floor(Math.random()*fullModeDirectionPairs.length)]
+    :directionChoices;
   for(const color in settings.taxis)for(let i=0;i<settings.taxis[color];i++)colors.push(color);
   const positions=shuffle(Array.from({length:SIZE*SIZE},(_,i)=>i)).slice(0,colors.length);
   const shuffledColors=shuffle(colors),numbers={};
   return positions.map((spot,i)=>{
-    const color=shuffledColors[i],direction=directionChoices[Math.floor(Math.random()*directionChoices.length)];
+    const color=shuffledColors[i],direction=choices[Math.floor(Math.random()*choices.length)];
     numbers[color]=(numbers[color]||0)+1;
     return {id:"taxi-"+color+"-"+numbers[color],color,r:Math.floor(spot/SIZE),c:spot%SIZE,...direction};
   });
