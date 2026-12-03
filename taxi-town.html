@@ -37,6 +37,10 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 .nextColor{display:inline-flex;align-items:center;gap:6px}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--dot);box-shadow:inset 0 -2px #0002}
 .instructions{font-size:.77rem;line-height:1.55;font-weight:700;color:#425964;margin:0}
+.difficultyRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.difficultyRow label{font-size:.82rem;font-weight:900}
+.difficultyRow select{border:1px solid #d4d0c5;border-radius:10px;background:#fff;padding:8px 11px;font:inherit;font-size:.82rem;font-weight:850;color:var(--ink)}
+.difficultyInfo{font-size:.73rem;color:var(--muted);font-weight:750;flex:1;min-width:130px}
 .lotWrap{display:grid;justify-items:center}
 .lotTitle{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 9px}
 .lotTitle strong{font-size:.94rem}
@@ -98,6 +102,16 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
     <p class="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは10人乗り、乗り場は4台まで！</p>
   </section>
 
+  <section class="card difficultyRow" aria-label="難易度を選ぶ">
+    <label for="difficulty">難易度</label>
+    <select id="difficulty">
+      <option value="easy">かんたん</option>
+      <option value="normal" selected>ふつう</option>
+      <option value="hard">むずかしい</option>
+    </select>
+    <span class="difficultyInfo" id="difficultyInfo">タクシー10台・お客さん100人</span>
+  </section>
+
   <section class="card lotWrap" aria-label="タクシーの駐車場">
     <div class="lotTitle"><strong>🅿️ 夕焼けタウンの駐車場</strong><span class="small">タクシーをタップ</span></div>
     <div class="lot" id="lot"></div>
@@ -115,7 +129,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   </section>
 
   <section class="card bottomRow">
-    <button class="action" id="reset">↻ やりなおす</button>
+    <button class="action" id="reset">↻ 新しい配置</button>
     <div class="message" id="message">まずは矢印を見てみよう</div>
   </section>
   <p class="note">アプリのダウンロードはいらないよ。ブラウザで遊べるオリジナルパズル。</p>
@@ -127,35 +141,104 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 </div>
 
 <script>
-const SIZE=6, CAPACITY=10, BAY_LIMIT=4, TOTAL=100;
+const SIZE=6, CAPACITY=10, BAY_LIMIT=4;
 const palette={
   red:{name:"あか",color:"#e86f62"},blue:{name:"あお",color:"#4c8bd7"},
   yellow:{name:"きいろ",color:"#e4b83f"},green:{name:"みどり",color:"#3aab8a"}
 };
-const taxiSeed=[
-  {id:"redA",color:"red",r:0,c:0,dr:0,dc:1,arrow:"→"},
-  {id:"blueA",color:"blue",r:0,c:4,dr:-1,dc:0,arrow:"↑"},
-  {id:"yellowA",color:"yellow",r:1,c:2,dr:1,dc:0,arrow:"↓"},
-  {id:"greenA",color:"green",r:5,c:2,dr:0,dc:-1,arrow:"←"},
-  {id:"blueB",color:"blue",r:2,c:0,dr:0,dc:1,arrow:"→"},
-  {id:"redB",color:"red",r:2,c:3,dr:1,dc:0,arrow:"↓"},
-  {id:"yellowB",color:"yellow",r:4,c:3,dr:0,dc:-1,arrow:"←"},
-  {id:"greenB",color:"green",r:3,c:5,dr:0,dc:1,arrow:"→"},
-  {id:"redC",color:"red",r:5,c:5,dr:-1,dc:0,arrow:"↑"},
-  {id:"blueC",color:"blue",r:3,c:1,dr:-1,dc:0,arrow:"↑"}
+const difficultySettings={
+  easy:{label:"かんたん",taxis:{red:2,blue:2,yellow:2,green:2},minBlocked:2},
+  normal:{label:"ふつう",taxis:{red:3,blue:3,yellow:2,green:2},minBlocked:4},
+  hard:{label:"むずかしい",taxis:{red:3,blue:3,yellow:3,green:3},minBlocked:6}
+};
+const directionChoices=[
+  {dr:-1,dc:0,arrow:"↑"},{dr:1,dc:0,arrow:"↓"},
+  {dr:0,dc:-1,arrow:"←"},{dr:0,dc:1,arrow:"→"}
 ];
-let lotTaxis=[],bays=[],queue=[],boarded=0,busy=false,toastTimer=0,finished=false;
+let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,busy=false,toastTimer=0,finished=false,roundToken=0;
 const $=id=>document.getElementById(id);
-const cloneTaxis=()=>taxiSeed.map(t=>({...t}));
-function makeQueue(){
-  const colors=[...Array(30).fill("red"),...Array(30).fill("blue"),...Array(20).fill("yellow"),...Array(20).fill("green")];
-  colors.splice(colors.indexOf("red"),1);
-  let seed=0x4a71c9;
-  for(let i=colors.length-1;i>0;i--){
-    seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
-    const j=(seed>>>0)%(i+1);[colors[i],colors[j]]=[colors[j],colors[i]];
+const layoutHistory=readHistory("machinori-layouts-v1");
+const queueHistory=readHistory("machinori-queues-v1");
+function readHistory(key){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
+function remember(bucket,key,value,limit){
+  bucket[key]=[value,...(bucket[key]||[]).filter(x=>x!==value)].slice(0,limit);
+  try{localStorage.setItem(bucket===layoutHistory?"machinori-layouts-v1":"machinori-queues-v1",JSON.stringify(bucket))}catch{}
+}
+function shuffle(source){
+  const result=source.slice();
+  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+  return result;
+}
+function taxiSignature(taxis){
+  return taxis.map(t=>t.r+","+t.c+","+t.color+","+t.arrow).sort().join("|");
+}
+function makeTaxiCandidate(difficulty){
+  const settings=difficultySettings[difficulty],colors=[];
+  for(const color in settings.taxis)for(let i=0;i<settings.taxis[color];i++)colors.push(color);
+  const positions=shuffle(Array.from({length:SIZE*SIZE},(_,i)=>i)).slice(0,colors.length);
+  const shuffledColors=shuffle(colors),numbers={};
+  return positions.map((spot,i)=>{
+    const color=shuffledColors[i],direction=directionChoices[Math.floor(Math.random()*directionChoices.length)];
+    numbers[color]=(numbers[color]||0)+1;
+    return {id:"taxi-"+color+"-"+numbers[color],color,r:Math.floor(spot/SIZE),c:spot%SIZE,...direction};
+  });
+}
+function countBlocked(taxis){return taxis.filter(t=>findBlocker(t,taxis)).length}
+function hasFreeTaxiOfEachColor(taxis){
+  const free=new Set(taxis.filter(t=>!findBlocker(t,taxis)).map(t=>t.color));
+  return Object.keys(palette).every(color=>free.has(color));
+}
+function canClearAll(taxis){
+  const remaining=taxis.slice();
+  while(remaining.length){
+    const ready=remaining.findIndex(t=>!findBlocker(t,remaining));
+    if(ready<0)return false;
+    remaining.splice(ready,1);
   }
-  return ["red",...colors];
+  return true;
+}
+function makeRandomLayout(difficulty){
+  const settings=difficultySettings[difficulty],seen=layoutHistory[difficulty]||[];
+  let lastValid=null;
+  for(let attempt=0;attempt<6000;attempt++){
+    const candidate=makeTaxiCandidate(difficulty);
+    if(countBlocked(candidate)<settings.minBlocked||!hasFreeTaxiOfEachColor(candidate)||!canClearAll(candidate))continue;
+    lastValid=candidate;
+    const signature=taxiSignature(candidate);
+    if(!seen.includes(signature)){remember(layoutHistory,difficulty,signature,150);return candidate}
+  }
+  if(lastValid){remember(layoutHistory,difficulty,taxiSignature(lastValid),150);return lastValid}
+  for(let attempt=0;attempt<20000;attempt++){
+    const candidate=makeTaxiCandidate(difficulty);
+    if(hasFreeTaxiOfEachColor(candidate)&&canClearAll(candidate)){
+      remember(layoutHistory,difficulty,taxiSignature(candidate),150);return candidate;
+    }
+  }
+  return makeTaxiCandidate(difficulty);
+}
+function makeQueue(taxis,difficulty){
+  const colors=[];
+  for(const taxi of taxis)for(let i=0;i<CAPACITY;i++)colors.push(taxi.color);
+  const seen=queueHistory[difficulty]||[];
+  let last=shuffle(colors);
+  for(let attempt=0;attempt<300;attempt++){
+    const candidate=shuffle(colors);
+    let run=1,tooLong=false;
+    for(let i=1;i<candidate.length;i++){run=candidate[i]===candidate[i-1]?run+1:1;if(run>CAPACITY){tooLong=true;break}}
+    if(tooLong)continue;
+    last=candidate;
+    const signature=candidate.map(color=>color[0]).join("");
+    if(!seen.includes(signature)){remember(queueHistory,difficulty,signature,80);return candidate}
+  }
+  const signature=last.map(color=>color[0]).join("");
+  remember(queueHistory,difficulty,signature,80);
+  return last;
+}
+function updateDifficultyInfo(){
+  const difficulty=$("difficulty").value,settings=difficultySettings[difficulty];
+  const taxiCount=Object.values(settings.taxis).reduce((sum,count)=>sum+count,0);
+  totalPassengers=taxiCount*CAPACITY;
+  $("difficultyInfo").textContent=settings.label+"・タクシー"+taxiCount+"台・お客さん"+totalPassengers+"人";
 }
 function showToast(text){
   $("toast").textContent=text;$("toast").classList.add("show");
@@ -180,8 +263,8 @@ function drawQueue(){
   const next=$("nextColor");
   if(queue.length){const p=palette[queue[0]];next.innerHTML='<i class="dot" style="--dot:'+p.color+'"></i>先頭のお客さん：'+p.name}
   else{next.textContent="お客さんはみんな乗ったよ！"}
-  $("progress").textContent=boarded+" / "+TOTAL+" 人";
-  $("queueFill").style.width=(boarded/TOTAL*100)+"%";
+  $("progress").textContent=boarded+" / "+totalPassengers+" 人";
+  $("queueFill").style.width=(boarded/totalPassengers*100)+"%";
 }
 function drawLot(){
   const lot=$("lot");
@@ -218,10 +301,10 @@ function render(){
   $("message").textContent=queue.length?"乗り場のタクシー："+bays.length+" 台":"おつかれさま！";
 }
 function findTaxi(id){return lotTaxis.find(t=>t.id===id)}
-function findBlocker(t){
+function findBlocker(t,taxis=lotTaxis){
   let r=t.r+t.dr,c=t.c+t.dc;
   while(r>=0&&r<SIZE&&c>=0&&c<SIZE){
-    const blocker=lotTaxis.find(other=>other.id!==t.id&&other.r===r&&other.c===c);
+    const blocker=taxis.find(other=>other.id!==t.id&&other.r===r&&other.c===c);
     if(blocker)return blocker;
     r+=t.dr;c+=t.dc;
   }
@@ -253,7 +336,9 @@ function processBoarding(){
     return;
   }
   busy=true;
+  const token=roundToken;
   setTimeout(()=>{
+    if(token!==roundToken)return;
     if(finished){busy=false;return}
     const taxi=bays[bayIndex];
     if(!taxi||taxi.color!==queue[0]){busy=false;processBoarding();return}
@@ -280,12 +365,16 @@ function finish(won){
   $("overlay").classList.add("open");
 }
 function resetGame(){
-  lotTaxis=cloneTaxis();bays=[];queue=makeQueue();boarded=0;busy=false;finished=false;
+  roundToken++;
+  const difficulty=$("difficulty").value;
+  lotTaxis=makeRandomLayout(difficulty);bays=[];queue=makeQueue(lotTaxis,difficulty);boarded=0;busy=false;finished=false;
+  updateDifficultyInfo();
   $("overlay").classList.remove("open");$("message").textContent="まずは矢印を見てみよう";
   render();
 }
 $("reset").addEventListener("click",resetGame);
 $("playAgain").addEventListener("click",resetGame);
+$("difficulty").addEventListener("change",resetGame);
 resetGame();
 </script>
 </body>
