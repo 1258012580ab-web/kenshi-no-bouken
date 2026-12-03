@@ -99,7 +99,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   </section>
 
   <section class="card">
-    <p class="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは10人乗り、乗り場は4台まで！</p>
+    <p class="instructions" id="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは10人乗り、乗り場は4台まで！</p>
   </section>
 
   <section class="card difficultyRow" aria-label="難易度を選ぶ">
@@ -108,6 +108,9 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
       <option value="easy">かんたん</option>
       <option value="normal" selected>ふつう</option>
       <option value="hard">むずかしい</option>
+      <option value="jam1">パンパン1</option>
+      <option value="jam2">パンパン2</option>
+      <option value="jam3">パンパン3</option>
     </select>
     <span class="difficultyInfo" id="difficultyInfo">タクシー10台・お客さん100人</span>
   </section>
@@ -147,15 +150,18 @@ const palette={
   yellow:{name:"きいろ",color:"#e4b83f"},green:{name:"みどり",color:"#3aab8a"}
 };
 const difficultySettings={
-  easy:{label:"かんたん",taxis:{red:2,blue:2,yellow:2,green:2},minBlocked:2},
-  normal:{label:"ふつう",taxis:{red:3,blue:3,yellow:2,green:2},minBlocked:4},
-  hard:{label:"むずかしい",taxis:{red:3,blue:3,yellow:3,green:3},minBlocked:6}
+  easy:{label:"かんたん",capacity:10,taxis:{red:2,blue:2,yellow:2,green:2},minBlocked:2},
+  normal:{label:"ふつう",capacity:10,taxis:{red:3,blue:3,yellow:2,green:2},minBlocked:4},
+  hard:{label:"むずかしい",capacity:10,taxis:{red:3,blue:3,yellow:3,green:3},minBlocked:6},
+  jam1:{label:"パンパン1",capacity:8,taxis:{red:4,blue:4,yellow:4,green:3},minBlocked:7,startFull:true},
+  jam2:{label:"パンパン2",capacity:6,taxis:{red:5,blue:5,yellow:5,green:5},minBlocked:11,startFull:true},
+  jam3:{label:"パンパン3",capacity:4,taxis:{red:8,blue:8,yellow:7,green:7},minBlocked:18,startFull:true}
 };
 const directionChoices=[
   {dr:-1,dc:0,arrow:"↑"},{dr:1,dc:0,arrow:"↓"},
   {dr:0,dc:-1,arrow:"←"},{dr:0,dc:1,arrow:"→"}
 ];
-let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,busy=false,toastTimer=0,finished=false,roundToken=0;
+let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,busy=false,toastTimer=0,finished=false,roundToken=0;
 const $=id=>document.getElementById(id);
 const layoutHistory=readHistory("machinori-layouts-v1");
 const queueHistory=readHistory("machinori-queues-v1");
@@ -218,13 +224,14 @@ function makeRandomLayout(difficulty){
 }
 function makeQueue(taxis,difficulty){
   const colors=[];
-  for(const taxi of taxis)for(let i=0;i<CAPACITY;i++)colors.push(taxi.color);
+  const capacity=difficultySettings[difficulty].capacity;
+  for(const taxi of taxis)for(let i=0;i<capacity;i++)colors.push(taxi.color);
   const seen=queueHistory[difficulty]||[];
   let last=shuffle(colors);
   for(let attempt=0;attempt<300;attempt++){
     const candidate=shuffle(colors);
     let run=1,tooLong=false;
-    for(let i=1;i<candidate.length;i++){run=candidate[i]===candidate[i-1]?run+1:1;if(run>CAPACITY){tooLong=true;break}}
+    for(let i=1;i<candidate.length;i++){run=candidate[i]===candidate[i-1]?run+1:1;if(run>capacity){tooLong=true;break}}
     if(tooLong)continue;
     last=candidate;
     const signature=candidate.map(color=>color[0]).join("");
@@ -237,8 +244,10 @@ function makeQueue(taxis,difficulty){
 function updateDifficultyInfo(){
   const difficulty=$("difficulty").value,settings=difficultySettings[difficulty];
   const taxiCount=Object.values(settings.taxis).reduce((sum,count)=>sum+count,0);
-  totalPassengers=taxiCount*CAPACITY;
-  $("difficultyInfo").textContent=settings.label+"・タクシー"+taxiCount+"台・お客さん"+totalPassengers+"人";
+  currentCapacity=settings.capacity;
+  totalPassengers=taxiCount*currentCapacity;
+  $("difficultyInfo").textContent=settings.label+"・"+(settings.startFull?"乗り場満車・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
+  $("instructions").textContent="矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。タクシーは1台"+currentCapacity+"人乗り、乗り場は4台まで！";
 }
 function showToast(text){
   $("toast").textContent=text;$("toast").classList.add("show");
@@ -289,8 +298,8 @@ function drawBays(){
       const p=palette[taxi.color];
       stand.innerHTML='<div class="bayTaxi" style="--car:'+p.color+'"><b>T</b></div><div class="seats" aria-label="'+taxi.load+'人乗車">';
       const seats=stand.querySelector(".seats");
-      for(let j=0;j<CAPACITY;j++){const s=document.createElement("i");s.className="seat"+(j<taxi.load?" on":"");seats.appendChild(s)}
-      stand.innerHTML+='<div class="standName">'+p.name+' '+taxi.load+'/'+CAPACITY+'</div>';
+      for(let j=0;j<currentCapacity;j++){const s=document.createElement("i");s.className="seat"+(j<taxi.load?" on":"");seats.appendChild(s)}
+      stand.innerHTML+='<div class="standName">'+p.name+' '+taxi.load+'/'+currentCapacity+'</div>';
     }else{stand.innerHTML='<div class="standName">あき</div>'}
     host.appendChild(stand);
   }
@@ -329,7 +338,7 @@ function processBoarding(){
   if(queue.length===0){finish(true);return}
   const bayIndex=bays.findIndex(t=>t.color===queue[0]);
   if(bayIndex<0){
-    if(bays.length===BAY_LIMIT)$("message").textContent="乗り場が満車。先頭の色をチェック！";
+    if(bays.length===BAY_LIMIT){finish(false);return}
     const needed=queue[0];
     const matchingExists=lotTaxis.some(t=>t.color===needed)||bays.some(t=>t.color===needed);
     if(!matchingExists)finish(false);
@@ -346,7 +355,7 @@ function processBoarding(){
     let left="";let right="";
     if(queue.length){left=palette[taxi.color].name;right=palette[queue[0]].name}
     render();
-    if(taxi.load>=CAPACITY){
+    if(taxi.load>=currentCapacity){
       bays=bays.filter(t=>t.id!==taxi.id);
       render();showToast(palette[taxi.color].name+"タクシー出発！乗り場が空いたよ");
     }else if(queue.length&&left!==right){
@@ -361,16 +370,26 @@ function finish(won){
   if(finished)return;finished=true;
   $("dialogIcon").textContent=won?"🎉":"🫧";
   $("dialogTitle").textContent=won?"みんな乗れた！":"タクシーが足りないみたい";
-  $("dialogText").textContent=won?"町のみんなを送り届けたよ。タクシーの順番、ばっちり！":"先頭のお客さんに合うタクシーがいないみたい。もう一度、順番を考えてみよう。";
+  $("dialogText").textContent=won?"町のみんなを送り届けたよ。タクシーの順番、ばっちり！":"乗り場がいっぱいで、先頭のお客さんに合うタクシーを入れられないみたい。もう一度、順番を考えてみよう。";
   $("overlay").classList.add("open");
 }
 function resetGame(){
   roundToken++;
-  const difficulty=$("difficulty").value;
-  lotTaxis=makeRandomLayout(difficulty);bays=[];queue=makeQueue(lotTaxis,difficulty);boarded=0;busy=false;finished=false;
+  const difficulty=$("difficulty").value,settings=difficultySettings[difficulty];
+  currentCapacity=settings.capacity;
+  const allTaxis=makeRandomLayout(difficulty);
+  queue=makeQueue(allTaxis,difficulty);
+  if(settings.startFull){
+    const starting=shuffle(Object.keys(palette)).map(color=>shuffle(allTaxis.filter(t=>t.color===color))[0]);
+    const startingIds=new Set(starting.map(t=>t.id));
+    bays=starting.map(t=>({id:t.id,color:t.color,load:0}));
+    lotTaxis=allTaxis.filter(t=>!startingIds.has(t.id));
+  }else{bays=[];lotTaxis=allTaxis}
+  boarded=0;busy=false;finished=false;
   updateDifficultyInfo();
   $("overlay").classList.remove("open");$("message").textContent="まずは矢印を見てみよう";
   render();
+  if(settings.startFull)processBoarding();
 }
 $("reset").addEventListener("click",resetGame);
 $("playAgain").addEventListener("click",resetGame);
