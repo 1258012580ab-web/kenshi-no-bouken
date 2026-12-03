@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a27"><title>けんしのぼうけん — ひろがる森</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;color:#f5f4e9;font-family:"Yu Gothic","Meiryo",system-ui,sans-serif}#world{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;z-index:2;top:14px;left:14px;width:min(350px,calc(100vw - 28px));padding:13px 15px;border:1px solid #ffffff30;border-radius:16px;background:#111a28d9;backdrop-filter:blur(10px);box-shadow:0 10px 35px #0005}.title{font-weight:900;font-size:1.08rem;color:#ffe293}.meta{display:flex;justify-content:space-between;gap:12px;color:#d1d8e5;font-size:.82rem;margin-top:4px}.xpbar,.hpbar{height:8px;border-radius:8px;background:#ffffff24;overflow:hidden;margin-top:6px}.xpfill{height:100%;width:0;background:linear-gradient(90deg,#62e2bd,#d8fa81);transition:width .2s}.stats{display:flex;gap:8px;margin-top:9px}.stat{font-size:.79rem;padding:5px 9px;background:#ffffff12;border-radius:9px}.hint{font-size:.77rem;color:#b9c8c2;margin-top:8px}.target{position:fixed;z-index:2;top:14px;right:14px;max-width:230px;padding:11px 14px;text-align:right;background:#111a28d9;border:1px solid #ffffff30;border-radius:14px;color:#f7f0da;font-weight:800}.target small{display:block;font-size:.76rem;color:#bac4d5;font-weight:500;margin-top:3px}.toast{position:fixed;z-index:3;left:50%;top:27%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:14px;background:#182238e8;border:1px solid #ffffff33;box-shadow:0 10px 35px #0007;font-weight:800;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}.interact{position:fixed;bottom:19px;left:50%;transform:translateX(-50%);z-index:2;color:#fff2c3;text-shadow:0 2px 5px #000;font-size:.9rem;white-space:nowrap}.controls{position:fixed;bottom:16px;right:16px;z-index:4;width:148px;height:122px}.pad{position:fixed;left:17px;bottom:16px;z-index:4;display:grid;grid-template:repeat(2,46px)/repeat(3,46px);gap:4px}.move,.attack{border:1px solid #ffffff46;background:#182338d9;color:#fff;border-radius:13px;font-size:1.08rem;touch-action:none;user-select:none}.move:active,.attack:active{background:#657554}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.attack{width:104px;height:104px;border-radius:50%;background:linear-gradient(145deg,#f9d679,#d67d43);color:#261d18;border:3px solid #ffe8a1;font-size:.95rem;font-weight:900;box-shadow:0 6px 20px #0006}.help{position:fixed;left:50%;bottom:13px;transform:translateX(-50%);z-index:2;color:#ffffffad;font-size:.73rem;white-space:nowrap}.modal{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#0b111bd9;padding:20px}.modal.open{display:grid}.box{width:min(440px,100%);padding:22px;background:#202b3c;border:1px solid #ffffff35;border-radius:20px;box-shadow:0 20px 70px #0009}.box h2{margin:0 0 7px;color:#ffe293}.box p{margin:0 0 15px;color:#d0d8e5}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{padding:14px 12px;text-align:left;border:1px solid #ffffff37;background:#34445a;border-radius:13px;color:#fff;cursor:pointer}.choice strong,.choice span{display:block}.choice span{font-size:.78rem;color:#c0cede;margin-top:5px}.close{margin-top:14px;width:100%;padding:10px;border:0;border-radius:10px;background:#53634e;color:white;cursor:pointer}
+@media(max-width:600px){.hud{top:9px;left:9px;padding:10px 12px;width:min(290px,calc(100vw - 18px))}.title{font-size:.95rem}.target{top:9px;right:9px;font-size:.8rem;padding:9px;max-width:135px}.help{display:none}.pad{left:10px;bottom:10px;grid-template:repeat(2,42px)/repeat(3,42px)}.move{font-size:.95rem}.controls{right:10px;bottom:9px}.attack{width:90px;height:90px}.interact{bottom:125px}.choices{grid-template-columns:1fr}}
+ .battleScene{position:fixed;inset:0;z-index:7;display:none;place-items:center;padding:18px;background:linear-gradient(#172337d9,#152034e8)}.battleScene.open{display:grid}.battleCard{width:min(900px,100%);border:1px solid #ffffff38;border-radius:22px;overflow:hidden;background:#19243a;box-shadow:0 22px 80px #000a}.battleTop{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:#101827;color:#ffe69a;font-weight:900}.battleTop button,.battleAction{border:1px solid #ffffff3b;border-radius:10px;background:#ffffff13;color:#fff;padding:9px 14px;cursor:pointer}.battleField{position:relative;min-height:390px;display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;text-align:center;padding:25px;background:linear-gradient(#96c5d2 0%,#c8ddb0 55%,#789b55 56%,#526f3f 100%)}.battleField:before{content:"";position:absolute;left:-5%;right:-5%;bottom:20%;height:33%;background:linear-gradient(165deg,transparent 0 18%,#8da95d 19% 48%,transparent 49%),linear-gradient(15deg,transparent 0 30%,#72924d 31% 61%,transparent 62%);opacity:.75}.bFighter,.bVs{position:relative;z-index:1}.bSprite{font-size:clamp(4rem,12vw,8rem);height:150px;display:grid;place-items:center;filter:drop-shadow(0 14px 7px #19222277);animation:bob 1.7s ease-in-out infinite alternate}.bFighter.enemy .bSprite{animation-delay:.4s}@keyframes bob{to{transform:translateY(-9px)}}.bName{font-weight:900;color:#172331;text-shadow:0 1px #ffffff88}.bLevel{font-size:.8rem;color:#253747}.bHp{margin:9px auto 0;width:min(230px,90%);height:13px;border-radius:9px;background:#26303e66;overflow:hidden}.bHpFill{height:100%;width:100%;background:linear-gradient(90deg,#38b988,#a8dd69);transition:width .25s}.enemy .bHpFill{background:linear-gradient(90deg,#ed6f63,#f1b54b)}.bHpText{font-size:.75rem;color:#233245;margin-top:3px}.bVs{font-weight:1000;color:#fff2bd;font-size:1.3rem;text-shadow:0 2px 5px #35452e}.battleBottom{padding:14px 18px;background:#111a29}.battleMessage{min-height:26px;text-align:center;color:#f2f1df;margin-bottom:12px}.battleActions{display:flex;justify-content:center;gap:10px}.battleAction.primary{background:linear-gradient(135deg,#ffe88e,#ffb45b);color:#27221c;border:0;font-weight:900;min-width:150px}.battleAction:disabled{opacity:.55;cursor:wait}
+ .mapBtn,.dungeonBtn,.exitDungeon{position:fixed;z-index:3;right:14px;border:1px solid #ffffff45;border-radius:12px;padding:10px 13px;background:#152236df;color:#fff;font-weight:800;cursor:pointer}.mapBtn{top:76px}.dungeonBtn{display:none;bottom:138px;background:#392c4c}.dungeonBtn.show,.exitDungeon.show{display:block}.exitDungeon{display:none;top:76px;background:#2c3a32}.mapModal{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:18px;background:#0b111bdc}.mapModal.open{display:grid}.mapCard{width:min(620px,100%);padding:20px;border-radius:20px;border:1px solid #ffffff35;background:#1c283b;box-shadow:0 20px 70px #000a}.mapHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mapHead h2{margin:0;color:#ffe293}.mapHead button,.regionCard{border:1px solid #ffffff30;border-radius:12px;background:#ffffff10;color:#fff;padding:10px;cursor:pointer}.mapNote{font-size:.85rem;color:#c3cde0;margin:0 0 14px}.regionGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.regionCard{text-align:left;padding:14px;background:linear-gradient(135deg,#405c48,#29394a)}.regionCard strong,.regionCard small{display:block}.regionCard small{color:#d0d8e4;margin-top:5px}.regionCard:disabled{opacity:.45;cursor:not-allowed}.regionCard.dungeon{background:linear-gradient(135deg,#594451,#293449)}
+@media(max-width:600px){.battleScene{padding:8px}.battleField{min-height:340px;grid-template-columns:1fr 34px 1fr;padding:14px 7px}.bSprite{height:125px}.battleTop{padding:11px 12px}.battleBottom{padding:12px}.battleAction{padding:10px 12px}.mapBtn,.exitDungeon{right:9px;top:64px;padding:8px 10px}.regionGrid{grid-template-columns:1fr}.dungeonBtn{right:9px;bottom:118px}}
+</style></head>
+<body>
+<canvas id="world"></canvas>
+<section class="hud"><div class="title">🌲 けんしのぼうけん</div><div class="meta"><span id="level">けんし レベル 1</span><span><b id="xp">0</b> / <span id="need">40</span> EXP</span></div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div><div class="stats"><span class="stat">⚔️ 攻撃 <b id="atk">10</b></span><span class="stat">💨 すばやさ <b id="speed">1.0</b></span><span class="stat">❤ <b id="hp">100</b></span></div><div class="hint">森を歩いてモンスターを探そう！</div></section>
+<div class="target" id="target">草原<small>モンスターを探そう</small></div><button class="mapBtn" id="mapOpen">🗺️ マップ</button><button class="dungeonBtn" id="dungeonEnter">⛏️ ダンジョンへ</button><button class="exitDungeon" id="dungeonExit">↩ 外へ出る</button><div class="toast" id="toast"></div>
+<div class="pad"><button class="move up" data-key="w" aria-label="前へ">▲</button><button class="move left" data-key="a" aria-label="左へ">◀</button><button class="move down" data-key="s" aria-label="後ろへ">▼</button><button class="move right" data-key="d" aria-label="右へ">▶</button></div>
+<div class="controls"><button class="attack" id="attack">⚔️<br>こうげき</button></div><div class="help">WASD / 矢印キーで移動 ・ Spaceで攻撃 ・ Eでダンジョン</div>
+<div class="interact" id="interact"></div>
+<section class="battleScene" id="battleScene"><div class="battleCard"><div class="battleTop"><span>⚔️ しょうぶ！</span><button id="bRun">にげる</button></div><div class="battleField"><div class="bFighter"><div class="bSprite">🧑🏻‍🚀</div><div class="bName">きみのけんし</div><div class="bLevel" id="bPlayerLevel">レベル 1</div><div class="bHp"><div class="bHpFill" id="bPlayerFill"></div></div><div class="bHpText" id="bPlayerHp">HP 100 / 100</div></div><div class="bVs">VS</div><div class="bFighter enemy"><div class="bSprite" id="bEnemySprite">🟢</div><div class="bName" id="bEnemyName">モンスター</div><div class="bLevel" id="bEnemyLevel">レベル 1</div><div class="bHp"><div class="bHpFill" id="bEnemyFill"></div></div><div class="bHpText" id="bEnemyHp">HP 30 / 30</div></div></div><div class="battleBottom"><div class="battleMessage" id="bMessage">どうする？</div><div class="battleActions"><button class="battleAction primary" id="bAttack">⚔️ こうげき</button><button class="battleAction" id="bRun2">🌿 ぼうけんにもどる</button></div></div></div></section>
+<section class="mapModal" id="mapModal"><div class="mapCard"><div class="mapHead"><h2>🗺️ せかいマップ</h2><button id="mapClose">とじる</button></div><p class="mapNote">地域ごとに出てくる敵の強さが変わるよ。高レベルの敵には気をつけて！</p><div class="regionGrid"><button class="regionCard" data-map="meadow"><strong>🌼 はじまりの草原</strong><small>おすすめ Lv.1〜 ・スライム</small></button><button class="regionCard" data-map="forest"><strong>🌲 ひだまりの森</strong><small>おすすめ Lv.2〜 ・オオカミ</small></button><button class="regionCard" data-map="highlands"><strong>⛰️ こだま高原</strong><small>おすすめ Lv.4〜 ・ゴーレム、ドラゴン</small></button><button class="regionCard dungeon" data-map="dungeon"><strong>🕯️ 古代の地下迷宮</strong><small>おすすめ Lv.3〜 ・奥にボスがいる</small></button></div></div></section>
+<div class="modal" id="modal"><div class="box"><h2>レベルアップ！ ✨</h2><p>剣を強化して、森の奥へ進もう。</p><div class="choices"><button class="choice" data-up="atk"><strong>⚔️ 攻撃力アップ</strong><span>一撃のダメージ +4</span></button><button class="choice" data-up="speed"><strong>💨 すばやさアップ</strong><span>攻撃の間隔が短くなる</span></button></div><button class="close" id="close">つづける</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+const keys={};let level=1,xp=0,atk=10,speed=1,hp=100,maxHp=100;
+let dungeonActive=false;
+const p={x:0,z:0,yaw:0,swing:0};
+let toastTimer=null;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700)}
+const mobs=[];
+function addMob(x,z,type){const cfg={slime:[30,5,1],wolf:[48,8,2],golem:[78,12,4],dragon:[145,19,6],bat:[42,9,3],rival:[maxHp,Math.max(4,atk-2),level]}[type];mobs.push({x,z,type,hp:cfg[0],max:cfg[0],atk:cfg[1],level:cfg[2],alive:true,attackAt:0,hit:0})}
+function seedOverworldMobs(){mobs.length=0;addMob(3,10,'slime');addMob(-7,21,'wolf');addMob(8,27,'wolf');addMob(-4,30,'slime');addMob(10,44,'golem');addMob(-12,48,'golem');addMob(5,56,'dragon');addMob(-2,7,'rival')}
+seedOverworldMobs();
+const mobInfo={slime:['ぷにスライム','#8be179'],wolf:['森のオオカミ','#b8c1cf'],golem:['こもれびゴーレム','#dfa86c'],dragon:['あかつのドラゴン','#e56d5d'],bat:['どうくつコウモリ','#9c8be5'],rival:['AIけんし','#ff9b8e']};
+function regionName(){if(dungeonActive)return '古代の地下迷宮';if(p.z>=38)return 'こだま高原';if(p.z>=16)return 'ひだまりの森';return 'はじまりの草原'}
+let battleTarget=null,battleBusy=false;
+const villagers=[{x:-3.1,z:8.4,hx:-3.1,hz:8.4,dx:-3.1,dz:8.4,yaw:0,color:'#d77a54',nextAt:0},{x:1.8,z:12,hx:1.8,hz:12,dx:1.8,dz:12,yaw:0,color:'#806db3',nextAt:0},{x:5.8,z:18,hx:5.8,hz:18,dx:5.8,dz:18,yaw:0,color:'#368d85',nextAt:0},{x:2,z:44,hx:2,hz:44,dx:2,dz:44,yaw:0,color:'#a47a48',nextAt:0},{x:5,z:47,hx:5,hz:47,dx:5,dz:47,yaw:0,color:'#75924f',nextAt:0}];
+const seed=(x,z)=>{let n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)};
+function ground(x,z){return .08*Math.sin(x*.45)+.12*Math.cos(z*.31)+.07*Math.sin((x+z)*.32)}
+function lake(x,z){return ((x+8)/3.4)**2+((z-10)/4.2)**2<1}
+function camera(){
+const cx=p.x,cy=4.2,cz=p.z-7.4,tx=p.x,ty=.8,tz=p.z+3.5;
+let fx=tx-cx,fy=ty-cy,fz=tz-cz,l=Math.hypot(fx,fy,fz);fx/=l;fy/=l;fz/=l;
+const right={x:fz,y:0,z:-fx},up={x:fy*right.z-fz*right.y,y:fz*right.x-fx*right.z,z:fx*right.y-fy*right.x};
+return {x:cx,y:cy,z:cz,fx,fy,fz,right,up}
+}
+let cam;
+function project(v){
+const dx=v.x-cam.x,dy=v.y-cam.y,dz=v.z-cam.z;
+const depth=dx*cam.fx+dy*cam.fy+dz*cam.fz;
+if(depth<.2)return null;
+const sx=dx*cam.right.x+dy*cam.right.y+dz*cam.right.z,sy=dx*cam.up.x+dy*cam.up.y+dz*cam.up.z;
+const focal=Math.min(W,H)*.92;
+return {x:W*.5+sx*focal/depth,y:H*.51-sy*focal/depth,d:depth};
+}
+const polys=[];
+function poly(vs,color){const ps=vs.map(project);if(ps.some(q=>!q))return;polys.push({ps,color,d:ps.reduce((a,b)=>a+b.d,0)/ps.length})}
+function box(x,y,z,sx,sy,sz,color,yaw=0){
+const c=Math.cos(yaw),s=Math.sin(yaw),pts=[];
+for(const [xx,yy,zz] of [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]){
+const X=xx*sx/2,Z=zz*sz/2;pts.push({x:x+X*c+Z*s,y:y+yy*sy/2,z:z-X*s+Z*c});
+}
+const faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]],shades=[.66,1,.78,.88,.72,.82];
+faces.forEach((f,i)=>poly(f.map(k=>pts[k]),shade(color,shades[i])));
+}
+function shade(hex,k){const n=parseInt(hex.slice(1),16),r=Math.min(255,Math.round((n>>16)*k)),g=Math.min(255,Math.round(((n>>8)&255)*k)),b=Math.min(255,Math.round((n&255)*k));return 'rgb('+r+','+g+','+b+')'}
+function cone(x,y,z,r,h,color,sides=7){
+const top={x,y:y+h,z},ring=[];
+for(let i=0;i<sides;i++){const a=i*2*Math.PI/sides;ring.push({x:x+Math.cos(a)*r,y,z:z+Math.sin(a)*r})}
+for(let i=0;i<sides;i++)poly([ring[i],ring[(i+1)%sides],top],shade(color,.7+seed(i,x)*.35));
+}
+function sphere(x,y,z,r,color){
+const rings=5,n=8,verts=[];
+for(let j=0;j<=rings;j++){const t=Math.PI*j/rings,row=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n;row.push({x:x+r*Math.sin(t)*Math.cos(a),y:y+r*Math.cos(t),z:z+r*Math.sin(t)*Math.sin(a)})}verts.push(row)}
+for(let j=0;j<rings;j++)for(let i=0;i<n;i++)poly([verts[j][i],verts[j][(i+1)%n],verts[j+1][(i+1)%n],verts[j+1][i]],shade(color,.7+seed(i,j)*.35));
+}
+function tree(x,z){
+const y=ground(x,z);box(x,y+.75,z,.45,1.5,.45,'#8d603d');
+cone(x,y+1.3,z,1.1,2.3,'#347a50',7);cone(x,y+2.35,z,.76,1.8,'#438b58',7);
+}
+function house(x,z){
+const g=ground(x,z),front=z-.82,back=z+.82;
+box(x,g+.78,z,2,1.56,1.64,'#e3c58a');box(x,g+.53,front-.04,.42,1.05,.1,'#76533b');box(x+.55,g+1.08,front-.05,.36,.36,.1,'#8ed2dc');
+const leftF={x:x-1,y:g+1.56,z:front},rightF={x:x+1,y:g+1.56,z:front},peakF={x,y:g+2.42,z:front};
+const leftB={x:x-1,y:g+1.56,z:back},rightB={x:x+1,y:g+1.56,z:back},peakB={x,y:g+2.42,z:back};
+poly([leftF,peakF,peakB,leftB],'#bb654f');poly([peakF,rightF,rightB,peakB],'#d27a59');poly([leftF,rightF,peakF],'#e18a64');poly([leftB,peakB,rightB],'#a95147');
+}
+function backdrop(){
+const band=(points,color)=>{ctx.beginPath();ctx.moveTo(points[0][0]*W,points[0][1]*H);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0]*W,points[i][1]*H);ctx.lineTo(W,H*.56);ctx.lineTo(0,H*.56);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+band([[0,.37],[.1,.32],[.2,.36],[.34,.27],[.48,.35],[.62,.29],[.75,.36],[.88,.30],[1,.36]],'#8caf9c');
+band([[0,.42],[.14,.35],[.27,.4],[.42,.32],[.55,.4],[.7,.34],[.83,.41],[1,.34]],'#729778');
+}
+function drawTerrain(){
+const zone=regionName(),startX=Math.floor(p.x)-13,startZ=Math.floor(p.z)-12;
+for(let z=startZ;z<startZ+27;z++)for(let x=startX;x<startX+27;x++){
+const pathX=Math.sin(z*.16)*2;
+const path=Math.abs((x+.5)-pathX)<1.45;
+const wet=lake(x+.5,z+.5),shore=!wet&&(((x+8)/3.9)**2+((z-10)/4.7)**2<1);
+const y=wet?-.04:null;
+const v=[{x,y:y===null?ground(x,z):y,z},{x:x+1,y:y===null?ground(x+1,z):y,z},{x:x+1,y:y===null?ground(x+1,z+1):y,z:z+1},{x,y:y===null?ground(x,z+1):y,z:z+1}];
+const base=dungeonActive?(seed(x,z)>.5?'#49485a':'#414151'):wet?(seed(x,z)>.5?'#45b8c0':'#3faab8'):shore?'#b6a66b':path?'#b59b62':zone==='こだま高原'?(seed(x,z)>.5?'#8c9d80':'#788b79'):zone==='ひだまりの森'?(seed(x,z)>.5?'#4e9254':'#47844c'):(seed(x,z)>.5?'#79b957':'#6dad50');poly(v,base);
+}
+}
+function drawWorldObjects(){
+const minX=Math.floor(p.x)-14,maxX=Math.floor(p.x)+14,minZ=Math.floor(p.z)-13,maxZ=Math.floor(p.z)+24;
+for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+const pathX=Math.sin((z+.5)*.16)*2;
+const clearOfPath=Math.abs((x+.5)-pathX)>2.5;
+if(dungeonActive){if(seed(x+44,z-17)>.94)box(x+.5,ground(x,z)+1.35,z+.5,.75,2.7,.75,'#686779');if(seed(x-23,z+71)>.984)cone(x+.5,ground(x,z),z+.5,.45,1.35,'#5bc9c2',6)}
+else{if(regionName()!=='こだま高原'&&seed(x,z)>.94&&clearOfPath&&Math.hypot(x-p.x,z-p.z)>4.5&&Math.hypot(x-p.x,z-p.z)<24)tree(x+.5,z+.5);
+if(seed(x+55,z-33)>.985){const bx=x+.45,bz=z+.4; sphere(bx,ground(bx,bz)+.32,bz,.48,'#718078')}
+if(seed(x-18,z+62)>.991&&!lake(x+.5,z+.5)){const fx=x+.5,fz=z+.5,fy=ground(fx,fz);sphere(fx,fy+.19,fz,.12,seed(x,z)>.5?'#ffe67a':'#f6a9b6')}}
+}
+if(!dungeonActive){if(Math.hypot(p.x+4,p.z-6)<33)house(-4,6);if(Math.hypot(p.x-5,p.z-19)<33)house(5,19);if(Math.hypot(p.x-10,p.z-25)<32)drawDungeonGate(10,25)}
+}
+function drawDungeonGate(x,z){const y=ground(x,z);box(x-1,y+1.4,z,.55,2.8,.7,'#5e5967');box(x+1,y+1.4,z,.55,2.8,.7,'#5e5967');box(x,y+2.7,z,.2,1,2.5,'#77717d');box(x,y+1,z,.16,1.9,.1,'#211c2b')}
+function drawHero(x,z,yaw,anim,coat='#3972ad',skin='#d1a97e',weapon=true){
+const bob=Math.sin(performance.now()*.006)*.035;
+box(x,ground(x,z)+.82+bob,z,.72,.92,.46,coat,yaw);
+box(x,ground(x,z)+1.52+bob,z,.46,.47,.44,'#f0c89d',yaw);
+box(x-.42,ground(x,z)+.85,z,.23,.82,.25,'#d9e4f5',yaw);
+box(x+.42,ground(x,z)+.85,z,.23,.82,.25,'#d9e4f5',yaw);
+box(x-.2,ground(x,z)+.27,z,.25,.52,.32,'#27364c',yaw);
+box(x+.2,ground(x,z)+.27,z,.25,.52,.32,'#27364c',yaw);
+const armSwing=anim?Math.sin(performance.now()*.03)*.45:0;
+box(x+.55,ground(x,z)+.82,z+.38+armSwing,.18,.68,.2,skin,yaw);
+if(!weapon)return;
+box(x,ground(x,z)+.82,z-.29,.48,.82,.12,'#b9434c',yaw);cone(x,ground(x,z)+1.73,z,.32,.36,'#d1ad58',5);
+const swordYaw=yaw+armSwing*.35;
+box(x+.62,ground(x,z)+.82,z+.92+armSwing,.12,.12,1.15,'#d7e4e5',swordYaw);
+box(x+.62,ground(x,z)+.82,z+.34+armSwing,.36,.12,.13,'#b98943',swordYaw);
+}
+function drawMob(m){
+const g=ground(m.x,m.z),info=mobInfo[m.type];
+if(m.type==='rival'){
+box(m.x,g+.82,m.z,.72,.92,.46,'#a94f57');sphere(m.x,g+1.52,m.z,.25,'#efd0a8');box(m.x-.42,g+.85,m.z,.23,.82,.25,'#e3d7c4');box(m.x+.42,g+.85,m.z,.23,.82,.25,'#e3d7c4');box(m.x-.2,g+.27,m.z,.25,.52,.32,'#3d4659');box(m.x+.2,g+.27,m.z,.25,.52,.32,'#3d4659');box(m.x+.55,g+.85,m.z+.7,.12,.12,.95,'#d9e5eb');
+}else if(m.type==='slime'){
+sphere(m.x,g+.55,m.z,.62,info[1]);sphere(m.x-.2,g+.68,m.z-.31,.09,'#ffffff');sphere(m.x+.18,g+.68,m.z-.31,.09,'#ffffff');sphere(m.x-.19,g+.67,m.z-.38,.035,'#172231');sphere(m.x+.19,g+.67,m.z-.38,.035,'#172231');
+}else if(m.type==='wolf'){
+box(m.x,g+.72,m.z,.72,.72,1.05,info[1],0);sphere(m.x,g+1.16,m.z-.45,.39,'#c3cbd4');cone(m.x-.22,g+1.42,m.z-.56,.13,.43,'#727f8b',5);cone(m.x+.22,g+1.42,m.z-.56,.13,.43,'#727f8b',5);
+}else if(m.type==='bat'){
+sphere(m.x,g+.75,m.z,.42,info[1]);box(m.x-.55,g+.75,m.z,.86,.12,.56,'#7566bf');box(m.x+.55,g+.75,m.z,.86,.12,.56,'#7566bf');cone(m.x-.18,g+1.03,m.z-.12,.12,.32,'#6256a5',5);cone(m.x+.18,g+1.03,m.z-.12,.12,.32,'#6256a5',5);
+}else if(m.type==='dragon'){
+sphere(m.x,g+.9,m.z,.78,info[1]);sphere(m.x,g+1.42,m.z-.62,.48,'#ef9b68');sphere(m.x-.17,g+1.48,m.z-.97,.07,'#fff5d9');sphere(m.x+.17,g+1.48,m.z-.97,.07,'#fff5d9');box(m.x-.82,g+1.15,m.z,.75,.14,.8,'#d97a62');box(m.x+.82,g+1.15,m.z,.75,.14,.8,'#d97a62');cone(m.x-.25,g+1.72,m.z-.76,.13,.42,'#e6c56b',5);cone(m.x+.25,g+1.72,m.z-.76,.13,.42,'#e6c56b',5);cone(m.x,g+.45,m.z+.95,.27,.85,'#cd624f',5);
+}else{
+box(m.x,g+.85,m.z,.95,1.45,.78,info[1]);box(m.x,g+1.8,m.z-.06,.76,.64,.72,'#e5bd82');box(m.x-.61,g+.9,m.z,.32,.95,.35,'#bf8659');box(m.x+.61,g+.9,m.z,.32,.95,.35,'#bf8659');
+}
+if(m.hit>0){m.hit-=.04;box(m.x,g+1.8,m.z,.75,.08,.75,'#ffe595')}
+}
+function label(text,x,y,color='#fff'){ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#17212c';ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y)}
+function render(){
+ctx.clearRect(0,0,W,H);
+const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,dungeonActive?'#28283b':'#83b7d0');sky.addColorStop(.48,dungeonActive?'#434253':'#b2cfbc');sky.addColorStop(1,dungeonActive?'#292838':'#476a4e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+if(!dungeonActive)backdrop();
+cam=camera();polys.length=0;drawTerrain();drawWorldObjects();
+for(const m of mobs)if(m.alive)drawMob(m);
+if(!dungeonActive)for(const v of villagers)drawHero(v.x,v.z,v.yaw,true,v.color,'#e2b994',false);
+drawHero(p.x,p.z,p.yaw,p.swing>0);
+polys.sort((a,b)=>b.d-a.d);
+for(const q of polys){ctx.beginPath();ctx.moveTo(q.ps[0].x,q.ps[0].y);for(let i=1;i<q.ps.length;i++)ctx.lineTo(q.ps[i].x,q.ps[i].y);ctx.closePath();ctx.fillStyle=q.color;ctx.fill();ctx.strokeStyle='#182b2544';ctx.lineWidth=.6;ctx.stroke()}
+for(const m of mobs)if(m.alive){const q=project({x:m.x,y:ground(m.x,m.z)+2.5,z:m.z});if(q&&q.x>0&&q.x<W&&q.y>0&&q.y<H){const info=mobInfo[m.type];label(info[0],q.x,q.y,info[1]);ctx.fillStyle='#17202c';ctx.fillRect(q.x-25,q.y+4,50,5);ctx.fillStyle='#f16e68';ctx.fillRect(q.x-25,q.y+4,50*Math.max(0,m.hp/m.max),5)}}
+for(const v of villagers){const q=project({x:v.x,y:ground(v.x,v.z)+2.1,z:v.z});if(q&&q.x>0&&q.x<W&&q.y>0&&q.y<H)label('むらびと',q.x,q.y,'#fff0b7')}
+const closest=nearby(),gateDistance=Math.hypot(p.x-10,p.z-25);$('target').innerHTML=regionName()+'<small>おすすめ '+(dungeonActive?'Lv.3〜':p.z>=38?'Lv.4〜':p.z>=16?'Lv.2〜':'Lv.1〜')+'</small>';$('dungeonEnter').classList.toggle('show',!dungeonActive&&gateDistance<4);$('dungeonExit').classList.toggle('show',dungeonActive);$('mapOpen').style.display=dungeonActive?'none':'block';
+if(closest&&closest.d<2.2){$('interact').textContent=mobInfo[closest.m.type][0]+'が近い！攻撃ボタンでバトル';}else if(!dungeonActive&&gateDistance<4){$('interact').textContent='古代の地下迷宮の入口';}else{$('interact').textContent=''}
+requestAnimationFrame(render);
+}
+function nearby(){let best=null;for(const m of mobs)if(m.alive){const d=Math.hypot(m.x-p.x,m.z-p.z);if(!best||d<best.d)best={m,d}}return best}
+const held={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();held[k]=true;if(k===' '&&!e.repeat)attack();if(k==='e'&&!battleTarget){if(dungeonActive)leaveDungeon();else if(Math.hypot(p.x-10,p.z-25)<4)enterDungeon()}});
+addEventListener('keyup',e=>held[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});
+function step(dt){
+let dx=0,dz=0;if(held.w||held.arrowup)dz+=1;if(held.s||held.arrowdown)dz-=1;if(held.a||held.arrowleft)dx-=1;if(held.d||held.arrowright)dx+=1;
+if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;const speedMove=3.1;p.x+=dx*speedMove*dt;p.z+=dz*speedMove*dt;p.yaw=Math.atan2(dx,dz)}p.swing=Math.max(0,p.swing-dt);
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!battleTarget){step(dt);
+for(const m of mobs)if(m.alive){const d=Math.hypot(m.x-p.x,m.z-p.z);if(d<5&&d>1.15){m.x+=(p.x-m.x)/d*dt*.62;m.z+=(p.z-m.z)/d*dt*.62}if(d<1.45&&now>m.attackAt){hp=Math.max(0,hp-m.atk);m.attackAt=now+1500;$('hp').textContent=hp;if(hp===0){hp=maxHp;$('hp').textContent=hp;toast('ひとやすみしてHPが回復した！')}}}
+for(const v of villagers){if(now>v.nextAt){v.dx=v.hx+(Math.random()-.5)*4;v.dz=v.hz+(Math.random()-.5)*3;v.nextAt=now+1800+Math.random()*2400}const dx=v.dx-v.x,dz=v.dz-v.z,d=Math.hypot(dx,dz);if(d>.12){const move=Math.min(d,.85*dt);v.x+=dx/d*move;v.z+=dz/d*move;v.yaw=Math.atan2(dx,dz)}}}
+requestAnimationFrame(loop)}
+function attack(){
+if(battleTarget){battleAttack();return}
+const n=nearby();if(!n||n.d>2.6){toast('モンスターに近づいて攻撃しよう');return}
+beginBattle(n.m);
+}
+function beginBattle(m){
+battleTarget=m;if(m.type==='rival'){m.level=level;m.hp=maxHp;m.max=maxHp;m.atk=Math.max(4,atk-2)}
+battleBusy=false;$('battleScene').classList.add('open');$('bEnemyName').textContent=mobInfo[m.type][0];$('bEnemySprite').textContent=m.type==='slime'?'🟢':m.type==='wolf'?'🐺':m.type==='golem'?'🪨':m.type==='dragon'?'🐉':m.type==='bat'?'🦇':'🤖';$('bEnemyLevel').textContent='レベル '+m.level;$('bMessage').textContent=mobInfo[m.type][0]+'があらわれた！';updateBattle();}
+function updateBattle(){if(!battleTarget)return;const m=battleTarget;$('bPlayerLevel').textContent='レベル '+level;$('bPlayerHp').textContent='HP '+hp+' / '+maxHp;$('bPlayerFill').style.width=Math.max(0,hp/maxHp*100)+'%';$('bEnemyHp').textContent='HP '+Math.max(0,m.hp)+' / '+m.max;$('bEnemyFill').style.width=Math.max(0,m.hp/m.max*100)+'%';$('bAttack').disabled=battleBusy;}
+function battleAttack(){
+if(battleBusy||!battleTarget)return;battleBusy=true;const m=battleTarget,damage=atk+Math.floor(Math.random()*4);m.hp=Math.max(0,m.hp-damage);m.hit=.18;$('bMessage').textContent='剣のこうげき！ '+damage+'ダメージ！';updateBattle();
+if(m.hp<=0){m.alive=false;const gain=m.type==='rival'?30:18+level*5,wasDungeon=dungeonActive;xp+=gain;$('bMessage').textContent=mobInfo[m.type][0]+'に勝った！ '+gain+' EXP';if(xp>=level*40){xp-=level*40;level++;atk+=2;maxHp+=8;hp=maxHp;$('modal').classList.add('open')}updateHud();setTimeout(()=>{battleTarget=null;battleBusy=false;$('battleScene').classList.remove('open');toast('しょうり！ '+gain+' EXP');if(!wasDungeon&&!dungeonActive)setTimeout(()=>respawnOverworld(m.type),6000)},1500);return}
+setTimeout(()=>{if(!battleTarget)return;const hit=Math.max(2,m.atk-Math.floor(speed*.45));hp=Math.max(0,hp-hit);updateHud();updateBattle();if(hp<=0){$('bMessage').textContent='まけちゃった… HPが回復したよ';setTimeout(()=>{hp=maxHp;battleTarget=null;battleBusy=false;$('battleScene').classList.remove('open');updateHud();toast('もう一度ちょうせんしよう')},1200)}else{$('bMessage').textContent=mobInfo[m.type][0]+'のこうげき！ '+hit+'ダメージ';battleBusy=false;updateBattle()}},620);
+}
+function leaveBattle(){if(!battleTarget)return;battleTarget=null;battleBusy=false;$('battleScene').classList.remove('open');toast('ぼうけんにもどった')}
+function respawnOverworld(type){if(type==='rival'){addMob(-2,7,'rival');return}const spots={slime:[[4,12],[-5,13]],wolf:[[-8,23],[8,29]],golem:[[10,45],[-12,49]],dragon:[[5,56]],bat:[]}[type]||[];if(spots.length){const q=spots[Math.floor(Math.random()*spots.length)];addMob(q[0]+(Math.random()-.5)*2,q[1]+(Math.random()-.5)*2,type)}}
+function enterDungeon(){if(level<3){toast('地下迷宮はレベル3から入れるよ');return}dungeonActive=true;p.x=50;p.z=0;p.yaw=0;mobs.length=0;addMob(53,7,'bat');addMob(47,13,'golem');addMob(50,21,'dragon');$('mapModal').classList.remove('open');toast('古代の地下迷宮に入った！')}
+function leaveDungeon(){if(!dungeonActive)return;dungeonActive=false;p.x=10;p.z=25;p.yaw=0;seedOverworldMobs();toast('迷宮の外へ出た')}
+function travelTo(where){if(where==='highlands'&&level<3){toast('こだま高原はレベル3から行けるよ');return}if(where==='dungeon'){enterDungeon();return}dungeonActive=false;if(where==='meadow'){p.x=0;p.z=0}else if(where==='forest'){p.x=0;p.z=20}else{p.x=0;p.z=42}p.yaw=0;$('mapModal').classList.remove('open');toast(regionName()+'へ移動した！')}
+function updateHud(){$('level').textContent='けんし レベル '+level;$('xp').textContent=xp;$('need').textContent=level*40;$('xpfill').style.width=(xp/(level*40)*100)+'%';$('atk').textContent=atk;$('speed').textContent=speed.toFixed(1);$('hp').textContent=hp}
+$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+$('bAttack').addEventListener('click',battleAttack);$('bRun').addEventListener('click',leaveBattle);$('bRun2').addEventListener('click',leaveBattle);
+$('mapOpen').addEventListener('click',()=>{$('mapModal').classList.add('open');document.querySelector('[data-map="highlands"]').disabled=level<3;document.querySelector('[data-map="dungeon"]').disabled=level<3});$('mapClose').addEventListener('click',()=>$('mapModal').classList.remove('open'));$('dungeonEnter').addEventListener('click',enterDungeon);$('dungeonExit').addEventListener('click',leaveDungeon);document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>travelTo(b.dataset.map)));
+document.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.up==='atk')atk+=4;else speed=Math.round((speed+.25)*100)/100;updateHud();$('modal').classList.remove('open');toast('剣を強化した！')}));
+$('close').addEventListener('click',()=>$('modal').classList.remove('open'));
+requestAnimationFrame(render);requestAnimationFrame(loop);
+})();
+</script></body></html>
