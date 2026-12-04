@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101b2c">
+  <title>3Dゲーム素材キット</title>
+  <style>
+    *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#324a70,#141e30 55%,#0d1523);color:#f7f6ee;font-family:system-ui,"Yu Gothic","Meiryo",sans-serif;padding:20px 14px 34px}.page{width:min(980px,100%);margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 14px}.head h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:0}.head p{color:#b8c5d8;font-size:.88rem;margin:5px 0 0}.back{color:#b9f2da;text-decoration:none;border:1px solid #ffffff30;border-radius:999px;padding:9px 13px;white-space:nowrap}.panel{border:1px solid #ffffff22;border-radius:20px;background:#121d2dcc;box-shadow:0 18px 54px #0005;overflow:hidden}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 15px;border-bottom:1px solid #ffffff1c}.toolbar label{font-size:.86rem;font-weight:800;color:#dce8f2}.toolbar select,.toolbar button,.download{min-height:42px;border:1px solid #ffffff30;border-radius:11px;background:#25354b;color:#fff;padding:8px 12px;font:inherit}.toolbar select{flex:1;min-width:150px}.toolbar button{cursor:pointer}.download{display:inline-flex;align-items:center;text-decoration:none;color:#172232;background:#b8edcd;border:0;font-weight:900}.stage{height:min(62vh,580px);min-height:340px;position:relative;background:linear-gradient(#87b6cc 0%,#cce1dc 53%,#c5c79a 54%,#a5b47c 100%);touch-action:none}.stage canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:8px 12px;border-radius:999px;background:#111a2bc9;color:#e6f0f1;font-size:.78rem;text-align:center;pointer-events:none;white-space:nowrap}.status{position:absolute;top:12px;left:12px;border-radius:10px;padding:7px 10px;background:#111a2bc9;color:#d9f2e5;font-size:.75rem;pointer-events:none}.foot{padding:12px 15px 15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#bdc9d9;font-size:.82rem}.foot a{color:#b9f2da}.gallery{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.chip{border:1px solid #ffffff28;border-radius:999px;color:#e8edf2;background:#ffffff0c;padding:7px 11px;cursor:pointer}.chip.active{background:#b8edcd;color:#182432;border-color:transparent;font-weight:900}.credit{margin:13px 3px 0;color:#9eacc1;font-size:.75rem;line-height:1.7}.credit a{color:#b9f2da}@media(max-width:540px){body{padding:12px 9px 24px}.head{align-items:flex-start}.back{font-size:.76rem;padding:8px 10px}.stage{height:58vh;min-height:320px}.toolbar{gap:7px;padding:10px}.toolbar label{width:100%}.toolbar select{min-width:120px}.hint{font-size:.72rem;white-space:normal;width:max-content}.foot{font-size:.76rem}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="head"><div><h1>🧰 3Dゲーム素材キット</h1><p>タップして選ぶ、回して見る。スマホでも遊べるよ。</p></div><a class="back" href="../index.html">🌲 RPGへもどる</a></header>
+    <section class="panel">
+      <div class="toolbar"><label for="modelPicker">モデル</label><select id="modelPicker" aria-label="モデルを選ぶ"></select><a class="download" id="downloadModel" href="model-hero.glb" download>GLBを保存</a><button id="spinToggle" type="button">⏸ 回転を止める</button></div>
+      <div class="stage" id="stage"><div class="status" id="status">3Dモデルを読み込み中…</div><div class="hint">ドラッグで回す ・ ピンチ／スクロールで拡大</div></div>
+      <div class="foot"><span id="modelDescription">ゲーム用のローポリモデル</span><span>Three.js r187 ・ 端末内で表示</span></div>
+    </section>
+    <nav class="gallery" id="gallery" aria-label="モデル一覧"></nav>
+    <p class="credit">素材を作り直す方法は <a href="README.md">README</a> にあるよ。Three.js本体と公式ライセンスもこのフォルダに入っているので、CDNからの追加ダウンロードはありません。</p>
+  </main>
+  <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
