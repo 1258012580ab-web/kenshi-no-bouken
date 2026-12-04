@@ -195,7 +195,7 @@ lotRenderer.outputColorSpace=THREE.SRGBColorSpace;
 lotRenderer.toneMapping=THREE.ACESFilmicToneMapping;
 lotRenderer.toneMappingExposure=1.15;
 lotRenderer.shadowMap.enabled=true;
-lotRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+lotRenderer.shadowMap.type=THREE.PCFShadowMap;
 lotRenderer.setClearColor(0x000000,0);
 const lotControls=new OrbitControls(lotCamera,lotRenderer.domElement);
 lotControls.enableDamping=true;lotControls.dampingFactor=.08;
@@ -328,14 +328,20 @@ function renderLot3D(force=false){
   if(!force&&signature===taxiRenderSignature)return;
   taxiRenderSignature=signature;clearTaxiModels();lotTaxis.forEach((taxi,index)=>addTaxiModel(taxi,index));
 }
-const lotRaycaster=new THREE.Raycaster(),lotPointer=new THREE.Vector2();let lotPointerStart=null;
+const lotRaycaster=new THREE.Raycaster(),lotPointer=new THREE.Vector2();let lotPointerStart=null,lastLotTapAt=0;
+function pickTaxiAt(clientX,clientY){
+  const rect=$('lot3d').getBoundingClientRect();lotPointer.x=((clientX-rect.left)/rect.width)*2-1;lotPointer.y=-((clientY-rect.top)/rect.height)*2+1;
+  lotRaycaster.setFromCamera(lotPointer,lotCamera);const hit=lotRaycaster.intersectObjects(taxiTargets,false).find(item=>item.object.userData.taxiId);
+  if(!hit)return false;lastLotTapAt=performance.now();dispatchTaxi(hit.object.userData.taxiId);return true;
+}
 $('lot3d').addEventListener('pointerdown',event=>{lotPointerStart={x:event.clientX,y:event.clientY}},{passive:true});
 $('lot3d').addEventListener('pointerup',event=>{
   if(!lotPointerStart)return;const moved=Math.hypot(event.clientX-lotPointerStart.x,event.clientY-lotPointerStart.y);lotPointerStart=null;if(moved>8)return;
-  const rect=$('lot3d').getBoundingClientRect();lotPointer.x=((event.clientX-rect.left)/rect.width)*2-1;lotPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-  lotRaycaster.setFromCamera(lotPointer,lotCamera);const hit=lotRaycaster.intersectObjects(taxiTargets,false).find(item=>item.object.userData.taxiId);
-  if(hit)dispatchTaxi(hit.object.userData.taxiId);
+  pickTaxiAt(event.clientX,event.clientY);
 },{passive:true});
+$('lot3d').addEventListener('pointercancel',()=>{lotPointerStart=null},{passive:true});
+// Some touch browsers synthesize click without a matching pointerup on a captured orbit gesture.
+$('lot3d').addEventListener('click',event=>{if(performance.now()-lastLotTapAt>220)pickTaxiAt(event.clientX,event.clientY)});
 const layoutHistory=readHistory("machinori-layouts-v1");
 const queueHistory=readHistory("machinori-queues-v1");
 function readHistory(key){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
