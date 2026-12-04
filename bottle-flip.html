@@ -22,7 +22,7 @@ button{color:inherit}
 h1{font-size:1.15rem;line-height:1.1;margin:0;font-weight:950;letter-spacing:.01em}
 .sub{font-size:.82rem;color:#cee1e7;margin-top:3px;font-weight:700}
 .score{border-radius:15px;padding:9px 12px;min-width:103px;text-align:center;font-size:.9rem;font-weight:900;color:#ffdf83}
-.score small{display:block;color:var(--muted);font-size:.77rem;margin-top:2px}
+.score small{display:block;color:var(--muted);font-size:.67rem;margin-top:2px;white-space:nowrap}
 .targetCard{position:absolute;top:calc(76px + env(safe-area-inset-top));right:12px;width:min(230px,58vw);padding:10px 13px;border-radius:16px;pointer-events:none}
 .eyebrow{font-size:.75rem;color:var(--mint);font-weight:900;letter-spacing:.06em}
 .targetName{display:block;font-size:1rem;font-weight:900;margin-top:2px}
@@ -59,7 +59,7 @@ input[type=range]{display:block;width:100%;height:34px;margin:0;accent-color:var
 @media(max-width:520px){
  .topbar{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top))}
  .brand{gap:8px;padding:7px 10px 7px 7px}.brandIcon{width:37px;height:37px;font-size:22px}h1{font-size:1.03rem}.sub{font-size:.75rem}
- .score{min-width:86px;padding:8px 9px;font-size:.82rem}.score small{font-size:.72rem}
+ .score{min-width:86px;padding:8px 9px;font-size:.82rem}.score small{font-size:.61rem}
  .targetCard{top:calc(67px + env(safe-area-inset-top));right:8px;width:min(205px,55vw);padding:8px 10px}
  .guide{top:calc(67px + env(safe-area-inset-top));left:8px;width:min(155px,39vw);padding:8px 9px;font-size:.75rem}
  .controls{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom));padding:11px 12px 10px;gap:6px;border-radius:19px}
@@ -75,7 +75,7 @@ input[type=range]{display:block;width:100%;height:34px;margin:0;accent-color:var
   <canvas id="world" aria-label="3Dの部屋。指を動かしてびんを投げ、台の上に立てよう" role="img"></canvas>
   <header class="topbar">
     <div class="brand"><span class="brandIcon" aria-hidden="true">🧴</span><div><h1>びんジャンプ 3D</h1><div class="sub" id="courseName">ベッドルームコース</div></div></div>
-    <div class="score" aria-live="polite">⭐ <span id="score">0</span> / 5<small>ベスト <span id="best">0</span></small></div>
+    <div class="score" aria-live="polite">⭐ <span id="score">0</span> / 5<small>✨ <span id="starCount">0</span> ・ ベスト <span id="best">0</span></small></div>
   </header>
   <section class="guide"><b>力</b>はバーで調節。画面を<b>フリック</b>すると、その角度でびんが飛ぶよ。</section>
   <section class="targetCard"><span class="eyebrow" id="targetStep">つぎの着地場所</span><strong class="targetName" id="targetName">本の山</strong><small class="targetTip" id="targetTip">5回立ててコースクリア！</small></section>
@@ -151,8 +151,9 @@ const themes=[
   {name:'キッチン',wall:'#264451',floor:'#b68c54',sky:'#85bec5',accent:'#f18c65'},
   {name:'おもちゃのへや',wall:'#24365a',floor:'#546e9a',sky:'#7caaca',accent:'#ffbc60'}
 ];
-let courseIndex=0,landings=0,record=0,state='ready',currentPlatform=null,targetPlatform=null,flight=null,drag=null,aimAngle=25,toastTimer=0,lastTime=performance.now();
+let courseIndex=0,landings=0,record=0,starCount=0,bonusGem=null,state='ready',currentPlatform=null,targetPlatform=null,flight=null,drag=null,aimAngle=25,toastTimer=0,lastTime=performance.now();
 try{record=Number(localStorage.getItem('bottle-flip-best-v1')||0)||0}catch{}
+try{starCount=Math.max(0,Number(localStorage.getItem('bottle-flip-stars-v1')||0)||0)}catch{}
 const powerInput=$('power'),gravity=11.8,START_X=-2.65,START_Z=.1,START_SURFACE=1.08;
 function currentPower(){return Number(powerInput.value)/100}
 function updatePower(){const value=Number(powerInput.value);$('powerRead').textContent=value+'%';powerInput.style.setProperty('--value',value+'%');redrawPreview()}
@@ -208,23 +209,38 @@ function makeTarget(index){
   const marker=addMesh(group,new THREE.ConeGeometry(.13,.25,8),mat('#fff0b2',.45,{emissive:'#9e751a',emissiveIntensity:.4}),x,surfaceY+.4,z,false,false);marker.rotation.z=Math.PI;
   return{x,z,surfaceY,width,group,ring,marker,index,name:['本の山','おもちゃ箱','クッション','まくらタワー','小さな台'][offset]};
 }
+function removeBonusGem(){
+  if(!bonusGem)return;
+  bonusGem.parent?.remove(bonusGem);
+  bonusGem.traverse(part=>{if(part.geometry)part.geometry.dispose();if(part.material){const list=Array.isArray(part.material)?part.material:[part.material];for(const item of list)item.dispose?.()}});
+  bonusGem=null;
+}
+function addBonusGem(){
+  removeBonusGem();
+  const params=flightParams(),time=params.time*.5,originY=currentPlatform.surfaceY+.82;
+  const x=currentPlatform.x+params.route.x*params.vx*time,z=currentPlatform.z+params.route.z*params.vx*time,y=originY+params.vy*time-.5*gravity*time*time;
+  bonusGem=new THREE.Group();bonusGem.position.set(x,y,z);bonusGem.userData.phase=Math.random()*Math.PI*2;bonusGem.userData.baseY=y;effects.add(bonusGem);
+  addMesh(bonusGem,new THREE.IcosahedronGeometry(.22,1),mat('#ffd862',.24,{emissive:'#bd760d',emissiveIntensity:.7}),0,0,0,false,false);
+  addMesh(bonusGem,new THREE.TorusGeometry(.34,.035,8,28),mat('#fff0a3',.32,{emissive:'#997326',emissiveIntensity:.35}),0,0,0,false,false);
+  addMesh(bonusGem,new THREE.SphereGeometry(.055,10,8),mat('#fff9d9',.15,{emissive:'#fff4a8',emissiveIntensity:.8}),.14,.14,.08,false,false);
+}
 function setCourseTheme(){
   const theme=themes[courseIndex%themes.length];roomMats.wall.color.set(theme.wall);roomMats.floor.color.set(theme.floor);roomMats.window.color.set(theme.sky);roomMats.gold.color.set(theme.accent);roomMats.target.color.set(theme.accent);scene.background=new THREE.Color(theme.sky);
   $('courseName').textContent=theme.name+'コース';
 }
 function updateHud(){
-  $('score').textContent=landings;$('best').textContent=record;
+  $('score').textContent=landings;$('best').textContent=record;$('starCount').textContent=starCount;
   $('targetStep').textContent='つぎの着地場所 '+(landings+1);
   $('targetName').textContent=targetPlatform?targetPlatform.name:'ゴール！';
-  $('targetTip').textContent='あと '+Math.max(0,5-landings)+' 回、立てて着地！';
+  $('targetTip').textContent='あと '+Math.max(0,5-landings)+' 回！ 飛んでる星もねらおう';
   if(state==='ready')$('status').innerHTML='びんから右上へフリックしてみよう';
   redrawPreview();
 }
 function beginCourse(){
-  clearGroup(courseObjects);clearGroup(effects);setCourseTheme();landings=0;state='ready';flight=null;drag=null;
+  removeBonusGem();clearGroup(courseObjects);clearGroup(effects);setCourseTheme();landings=0;state='ready';flight=null;drag=null;
   currentPlatform={x:START_X,z:START_Z,surfaceY:START_SURFACE,width:4.8};
   bottleRoot.position.set(START_X,START_SURFACE+.82,START_Z);bottleRoot.rotation.set(0,0,0);bottleRoot.scale.setScalar(1);
-  targetPlatform=makeTarget(0);$('finish').classList.remove('open');$('retry').hidden=true;updateHud();
+  targetPlatform=makeTarget(0);addBonusGem();$('finish').classList.remove('open');$('retry').hidden=true;updateHud();
 }
 function showToast(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1650)}
 function updateAimFromDrag(dx,dy){
@@ -238,7 +254,7 @@ function throwBottle(angle=aimAngle){
   flight={elapsed:0,startX:currentPlatform.x,startY:currentPlatform.surfaceY+.82,startZ:currentPlatform.z,route:params.route,vx:params.vx,vy:params.vy,spin:params.spin,angle,landed:false};
 }
 function finishCourse(){
-  state='complete';$('status').textContent='5回連続で立った！';$('finishText').textContent='びんを5回立てたよ。次は別のへやにチャレンジ！';$('finish').classList.add('open');redrawPreview();
+  state='complete';$('status').textContent='5回連続で立った！';$('finishText').textContent='びんを5回立てたよ！ 星を '+starCount+' 個集めた。次のへやにも挑戦しよう！';$('finish').classList.add('open');redrawPreview();
 }
 function landSuccessfully(){
   flight.landed=true;state='ready';flight=null;landings++;currentPlatform={x:targetPlatform.x,z:targetPlatform.z,surfaceY:targetPlatform.surfaceY,width:targetPlatform.width};
@@ -249,7 +265,7 @@ function landSuccessfully(){
   }
   if(landings>record){record=landings;try{localStorage.setItem('bottle-flip-best-v1',String(record))}catch{}}
   if(landings>=5){updateHud();finishCourse();return}
-  targetPlatform=makeTarget(landings);$('status').innerHTML='<strong>ナイス！</strong> つぎの台をねらおう';updateHud();
+  targetPlatform=makeTarget(landings);addBonusGem();$('status').innerHTML='<strong>ナイス！</strong> つぎの台をねらおう';updateHud();
 }
 function failJump(){
   state='failed';flight=null;$('retry').hidden=false;$('status').textContent='おしい！ 力か角度を変えてもう一度';showToast('びんがころんじゃった！力か角度を変えてみよう');redrawPreview();
@@ -259,6 +275,9 @@ function animateFlight(dt){
   flight.elapsed+=dt;const t=flight.elapsed,dist=flight.vx*t;
   const x=flight.startX+flight.route.x*dist,z=flight.startZ+flight.route.z*dist,y=flight.startY+flight.vy*t-.5*gravity*t*t;
   bottleRoot.position.set(x,y,z);bottleRoot.rotation.z=flight.spin*t;bottleRoot.rotation.x=Math.sin(t*10)*.09;
+  if(bonusGem?.visible&&bottleRoot.position.distanceTo(bonusGem.position)<.46){
+    bonusGem.visible=false;starCount++;$('starCount').textContent=starCount;try{localStorage.setItem('bottle-flip-stars-v1',String(starCount))}catch{}showToast('きらめきスターGET！ ✨ +1');
+  }
   const surface=targetPlatform.surfaceY+.82;
   if(t>.15&&flight.vy-gravity*t<0&&y<=surface){
     const horizontal=Math.hypot(x-targetPlatform.x,z-targetPlatform.z),rotation=Math.atan2(Math.sin(bottleRoot.rotation.z),Math.cos(bottleRoot.rotation.z));
