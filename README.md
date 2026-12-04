@@ -20,6 +20,7 @@
 - [けんしのぼうけん](https://1258012580ab-web.github.io/kenshi-no-bouken/)
 - [まちのりタクシー](https://1258012580ab-web.github.io/kenshi-no-bouken/taxi-town.html)：3Dの駐車場を回して、矢印の向きにタクシーを出すパズルです。色を合わせてお客さんを乗せよう。スマホとPCで遊べます。
 - [びんジャンプ 3D](https://1258012580ab-web.github.io/kenshi-no-bouken/bottle-flip.html)：バーで力を決めて、指のフリックで角度をつけるボトルフリップゲームです。スマホとPCで遊べます。
+- [スポーツバトル 3D](https://1258012580ab-web.github.io/kenshi-no-bouken/sports-arena.html)：AIとサッカー対決！ダッシュやためシュート、2点のホームランスイングがある3Dアリーナです。スマホとPCで遊べます。
 
 ## 3Dゲーム素材キット
 
