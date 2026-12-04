@@ -94,7 +94,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   .group{padding:4px 4px 2px}
   .queueTrack{margin:6px 0 8px}
   .nextLine{font-size:.74rem}
-  .lot{width:min(100%,300px)}
+  .lot{width:min(100%,280px)}
   .lotTitle{margin-bottom:6px}
   .stand{min-height:64px}
   .bottomRow{gap:7px}
@@ -116,7 +116,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   </section>
 
   <section class="card">
-    <p class="instructions" id="instructions">矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。同じ色が続くとコンボ！タクシーは10人乗り、乗り場は4台まで！</p>
+    <p class="instructions" id="instructions">矢印の先が空いているタクシーをタップ！先頭と同じ色のお客さんだけ乗れるよ。同じ色が続くとコンボ！</p>
   </section>
 
   <section class="card difficultyRow" aria-label="難易度を選ぶ">
@@ -269,7 +269,7 @@ function updateDifficultyInfo(){
   currentCapacity=settings.capacity;
   totalPassengers=taxiCount*currentCapacity;
   $("difficultyInfo").textContent=settings.label+"・"+(settings.lotPacked?"駐車場がうまってる・":"")+"タクシー"+taxiCount+"台・"+currentCapacity+"人乗り・お客さん"+totalPassengers+"人";
-  $("instructions").textContent="矢印の先が空いているタクシーをタップして、乗り場へ。先頭のお客さんと同じ色のタクシーだけ乗せられるよ。同じ色が続くとコンボ！タクシーは1台"+currentCapacity+"人乗り、乗り場は4台まで！";
+  $("instructions").textContent="矢印の先が空いているタクシーをタップ！先頭と同じ色のお客さんだけ乗れるよ。同じ色が続くとコンボ！";
 }
 function showToast(text){
   $("toast").textContent=text;$("toast").classList.add("show");
