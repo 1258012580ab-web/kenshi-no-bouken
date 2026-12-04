@@ -48,7 +48,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 .lotTitle{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 9px}
 .lotTitle strong{font-size:.94rem}
 .lot{position:relative;width:min(100%,400px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#c7d7d0;border:2px solid #bdc8c0;box-shadow:inset 0 0 0 4px #e3e9e4,0 4px 0 #b7c2ba;touch-action:none}
-#lot3d{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#lot3d{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
 .srOnly{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .srOnly button:focus-visible{position:fixed!important;left:12px!important;top:12px!important;width:auto!important;height:auto!important;margin:0!important;padding:10px!important;clip:auto!important;overflow:visible!important;white-space:normal!important;z-index:10;background:#fff;border:2px solid #243944;border-radius:8px}
 .taxi:focus-visible,.bayTaxi:focus-visible,.action:focus-visible{outline:3px solid #ffbb45;outline-offset:2px}
@@ -60,16 +60,21 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 .stand{min-width:0;min-height:76px;border:2px dashed #d8d6cb;background:#f5f1e7;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;gap:3px}
 .stand.filled{border-style:solid;border-color:#d7d0c0;background:#fff;box-shadow:0 2px 0 #0000000a}
 .bayTaxi{position:relative;width:38px;height:34px;border:1px solid #fff;border-radius:9px;background:var(--car);display:grid;place-items:center;box-shadow:0 2px 0 #0002;animation:taxiArrive .38s cubic-bezier(.2,.8,.2,1) both}
+.bayTaxi.departing{animation:taxiStandDeparture .42s cubic-bezier(.4,0,.8,.6) forwards;pointer-events:none}
 .bayTaxi:before{content:"";position:absolute;top:4px;left:9px;width:18px;height:9px;border-radius:4px;background:#e9f4f4}
 .bayTaxi b{position:relative;z-index:1;font-size:9px;color:#30464a;background:#fffD;padding:0 3px;border-radius:4px}
 .seats{display:flex;gap:2px}
 .seat{width:4px;height:6px;border-radius:3px;background:#e6e2d7;border:1px solid #d4cfc3}
-.seat.on{background:var(--car);border-color:var(--car);animation:seatPop .22s cubic-bezier(.2,1.6,.4,1) both}
+.seat.on{background:var(--car);border-color:var(--car)}
+.seat.on.fresh{animation:seatPop .28s cubic-bezier(.2,1.6,.4,1) both}
 .standName{font-size:.62rem;color:var(--muted);font-weight:850;text-align:center}
 @keyframes taxiArrive{0%{transform:translateY(-10px) scale(.75);opacity:.25}75%{transform:translateY(2px) scale(1.07)}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes taxiStandDeparture{to{transform:translate(30px,-5px) rotate(9deg) scale(.78);opacity:0}}
 @keyframes seatPop{0%{transform:scale(.45);filter:brightness(1.6)}100%{transform:scale(1);filter:brightness(1)}}
 .group.front .person.next{animation:personWait .9s ease-in-out infinite alternate;transform-origin:bottom center}
 @keyframes personWait{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none!important}}
 .bottomRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .action{border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;background:#314f58;color:#fff;box-shadow:0 3px 0 #243b42}
 .action:active{transform:translateY(2px);box-shadow:0 1px 0 #243b42}
@@ -79,6 +84,14 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 .overlay{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:#1c3138a8;z-index:9}
 .overlay.open{display:grid}
 .dialog{width:min(390px,100%);padding:24px 20px;border-radius:22px;background:#fffaf0;text-align:center;box-shadow:0 20px 70px #0005}
+.overlay.open .dialog{animation:dialogPop .38s cubic-bezier(.2,1.3,.3,1) both}
+.overlay.open .dialogIcon{animation:winningIcon .78s ease-in-out .12s both}
+@keyframes dialogPop{from{transform:translateY(12px) scale(.88);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes winningIcon{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-13deg) scale(1.18)}50%{transform:rotate(13deg) scale(1.18)}75%{transform:rotate(-6deg) scale(1.08)}}
+.confetti{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.confetti.show{display:block}
+.confetti i{position:absolute;top:-14px;left:var(--x);width:8px;height:12px;border-radius:2px;background:var(--c);animation:confettiFall var(--duration) cubic-bezier(.25,.6,.5,1) var(--delay) both}
+@keyframes confettiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(680deg);opacity:.15}}
 .dialogIcon{font-size:3rem}.dialog h2{font-size:1.5rem;margin:8px 0}.dialog p{line-height:1.6;color:#596d74;font-weight:750}
 .dialog .action{margin-top:8px;background:#e0a92f;color:#2b3332;box-shadow:0 3px 0 #b58727}
 .note{text-align:center;color:#718087;font-size:.68rem;font-weight:700;margin:8px 0 0}
@@ -94,7 +107,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   .group{padding:4px 4px 2px}
   .queueTrack{margin:6px 0 8px}
   .nextLine{font-size:.74rem}
-  .lot{width:min(100%,280px)}
+  .lot{width:min(100%,300px)}
   .lotTitle{margin-bottom:6px}
   .stand{min-height:64px}
   .bottomRow{gap:7px}
@@ -133,9 +146,9 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
   </section>
 
   <section class="card lotWrap" aria-label="タクシーの駐車場">
-    <div class="lotTitle"><strong>🅿️ 夕焼けタウンの駐車場</strong><span class="small">タクシーをタップ</span></div>
+    <div class="lotTitle"><strong>🅿️ 夕焼けタウンの3D駐車場</strong><span class="small">タクシーをタップ</span></div>
     <div class="lot" id="lot"><canvas id="lot3d" aria-label="3D駐車場。タクシーをタップして出発" role="img"></canvas><div class="srOnly" id="lotControls" aria-label="タクシー一覧"></div></div>
-    <div class="lot3dHint">ドラッグでまわす・ピンチで拡大</div>
+    <div class="lot3dHint">ドラッグでまわす・ピンチ/ホイールで拡大</div>
     <div class="legend">
       <span><i class="dot" style="--dot:#e86f62"></i>あか</span>
       <span><i class="dot" style="--dot:#4c8bd7"></i>あお</span>
@@ -157,6 +170,7 @@ h1{font-size:clamp(1.22rem,5vw,1.65rem);line-height:1.1;margin:0;font-weight:950
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
   <div class="dialog"><div class="dialogIcon" id="dialogIcon">🎉</div><h2 id="dialogTitle">みんな乗れた！</h2><p id="dialogText">町のみんなをタクシーで送り届けたよ。</p><button class="action" id="playAgain">もう一度あそぶ</button></div>
 </div>
@@ -184,7 +198,7 @@ const directionChoices=[
 ];
 const fullModeDirectionPairs=[["↑","←"],["↑","→"],["↓","←"],["↓","→"]]
   .map(pair=>directionChoices.filter(direction=>pair.includes(direction.arrow)));
-let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,comboStreak=0,bestCombo=0,lastBoardColor=null,busy=false,toastTimer=0,finished=false,roundToken=0;
+let lotTaxis=[],bays=[],queue=[],boarded=0,totalPassengers=100,currentCapacity=10,comboStreak=0,bestCombo=0,lastBoardColor=null,busy=false,toastTimer=0,confettiTimer=0,finished=false,roundToken=0;
 const outgoingTaxiIds=new Set();
 const $=id=>document.getElementById(id);
 const lotScene=new THREE.Scene();
@@ -202,7 +216,7 @@ lotControls.enableDamping=true;lotControls.dampingFactor=.08;
 lotControls.minDistance=10;lotControls.maxDistance=22;
 lotControls.minPolarAngle=.45;lotControls.maxPolarAngle=1.27;
 lotControls.enablePan=false;lotControls.rotateSpeed=.62;lotControls.zoomSpeed=.8;
-lotCamera.position.set(8.5,13,13.5);lotControls.target.set(0,.1,0);lotControls.update();
+lotCamera.position.set(7.8,12.2,12.7);lotControls.target.set(0,.1,0);lotControls.update();
 const taxiGroup=new THREE.Group();lotScene.add(taxiGroup);
 const taxiTargets=[];
 const taxiActors=new Map();
@@ -226,7 +240,7 @@ function makeArrowTexture(arrow){
 const arrowSprites={};
 for(const arrow of ['↑','↓','←','→']){
   arrowSprites[arrow]=new THREE.Sprite(new THREE.SpriteMaterial({map:makeArrowTexture(arrow),transparent:true,depthTest:false}));
-  arrowSprites[arrow].scale.set(.43,.43,1);arrowSprites[arrow].renderOrder=3;
+  arrowSprites[arrow].scale.set(.46,.46,1);arrowSprites[arrow].renderOrder=3;
 }
 function buildLotScene(){
   lotScene.add(new THREE.HemisphereLight(0xeaf7ff,0x75846d,2.0));
@@ -260,6 +274,12 @@ function buildLotScene(){
   addLotBox(lotScene,roadGeo,roadMat,4.08,-.08,.565,false,true);
   const roadLineGeo=new THREE.BoxGeometry(.055,.012,.78),roadLineMat=lotMaterial('#fff1b7',.8);
   addLotBox(lotScene,roadLineGeo,roadLineMat,4.08,-.028,.565,false,false);
+  const signCanvas=document.createElement('canvas');signCanvas.width=256;signCanvas.height=128;
+  const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#315a56';signCtx.fillRect(8,8,240,112);
+  signCtx.strokeStyle='#f4dc9c';signCtx.lineWidth=8;signCtx.strokeRect(8,8,240,112);signCtx.fillStyle='#fff7df';signCtx.font='bold 48px system-ui,sans-serif';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillText('出口 ➜',128,67);
+  const signMap=new THREE.CanvasTexture(signCanvas);signMap.colorSpace=THREE.SRGBColorSpace;
+  const signPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.52,8),postMat);signPole.position.set(4.55,.18,-.12);lotScene.add(signPole);
+  const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signMap,transparent:true}));sign.scale.set(.86,.43,1);sign.position.set(4.55,.62,-.12);lotScene.add(sign);
 }
 buildLotScene();
 function resizeLot3D(){
@@ -282,10 +302,12 @@ function animateTaxiActors(now){
     }
     const entry=Math.max(0,Math.min(1,(now-actor.enterAt)/360)),ease=1-Math.pow(1-entry,3);
     const bob=entry<1?Math.sin(entry*Math.PI)*.07:Math.sin(now*.0022+actor.phase)*.012;
-    actor.root.position.set(actor.baseX,actor.baseY+(1-ease)*.68+bob,actor.baseZ);
+    const bump=actor.bumpUntil>now?Math.sin((1-(actor.bumpUntil-now)/420)*Math.PI*8)*(1-(actor.bumpUntil-now)/420)*.055:0;
+    actor.root.position.set(actor.baseX-actor.dx*bump,actor.baseY+(1-ease)*.68+bob+Math.abs(bump)*.3,actor.baseZ-actor.dz*bump);
     actor.root.scale.setScalar(actor.baseScale*(.86+.14*ease));
     actor.marker.position.set(actor.baseX,1.06+(1-ease)*.68+bob,actor.baseZ);
     const pulse=.43+Math.sin(now*.003+actor.phase)*.018;actor.marker.scale.set(pulse,pulse,1);
+    actor.marker.material.color.set(actor.bumpUntil>now?'#ff725e':'#ffffff');
   }
 }
 function animateLot3D(now=performance.now()){requestAnimationFrame(animateLot3D);lotControls.update();animateTaxiActors(now);lotRenderer.render(lotScene,lotCamera)}
@@ -303,7 +325,7 @@ function makeFallbackTaxi(color){
 }
 function clearTaxiModels(){
   while(taxiGroup.children.length){const child=taxiGroup.children[taxiGroup.children.length-1];taxiGroup.remove(child);
-    child.traverse?.(node=>{if(node.isMesh){const mats=Array.isArray(node.material)?node.material:[node.material];for(const material of mats)if(material&&material!==arrowSprites[node.userData.arrow]?.material)material.dispose()}});
+    child.traverse?.(node=>{if(node.isMesh||node.isSprite){const mats=Array.isArray(node.material)?node.material:[node.material];for(const material of mats)if(material)material.dispose()}});
   }
   taxiTargets.length=0;taxiActors.clear();
 }
@@ -315,13 +337,16 @@ function addTaxiModel(t,index){
     const recolor=material=>{const copy=material.clone();if(copy.name==='yellow')copy.color.set(palette[t.color].color);return copy};
     node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);
   });
-  root.scale.setScalar(taxiModel?.userData.scale||.59);
+  const taxiScale=taxiModel?.userData.scale||.61;
+  root.scale.setScalar(taxiScale);
   root.position.set(cellX(t.c),.052,cellZ(t.r));
   root.rotation.y=t.arrow==='←'?Math.PI:t.arrow==='↑'?Math.PI/2:t.arrow==='↓'?-Math.PI/2:0;
+  const beacon=new THREE.Mesh(new THREE.BoxGeometry(.3,.11,.2),new THREE.MeshStandardMaterial({color:'#ffd15b',emissive:'#ba7100',emissiveIntensity:.55,roughness:.38}));
+  beacon.position.set(-.02,1.30,0);beacon.castShadow=true;root.add(beacon);
   root.userData.taxiId=t.id;root.traverse(node=>{node.userData.taxiId=t.id;taxiTargets.push(node)});
   taxiGroup.add(root);
-  const marker=arrowSprites[t.arrow].clone();marker.material=arrowSprites[t.arrow].material;marker.position.set(root.position.x,1.06,root.position.z);marker.userData.taxiId=t.id;taxiTargets.push(marker);taxiGroup.add(marker);
-  taxiActors.set(t.id,{root,marker,baseX:root.position.x,baseY:root.position.y,baseZ:root.position.z,baseScale:taxiModel?.userData.scale||.59,enterAt:performance.now()+index*28,phase:Math.random()*Math.PI*2,departure:null});
+  const marker=arrowSprites[t.arrow].clone();marker.material=arrowSprites[t.arrow].material.clone();marker.position.set(root.position.x,1.06,root.position.z);marker.userData.taxiId=t.id;marker.userData.arrow=t.arrow;taxiTargets.push(marker);taxiGroup.add(marker);
+  taxiActors.set(t.id,{root,marker,baseX:root.position.x,baseY:root.position.y,baseZ:root.position.z,baseScale:taxiScale,dx:t.dc,dz:t.dr,enterAt:performance.now()+index*28,phase:Math.random()*Math.PI*2,departure:null,bumpUntil:0});
 }
 function renderLot3D(force=false){
   const signature=lotTaxis.map(t=>t.id+','+t.r+','+t.c+','+t.color+','+t.arrow).join('|');
@@ -331,7 +356,7 @@ function renderLot3D(force=false){
 const lotRaycaster=new THREE.Raycaster(),lotPointer=new THREE.Vector2();let lotPointerStart=null,lastLotTapAt=0;
 function pickTaxiAt(clientX,clientY){
   const rect=$('lot3d').getBoundingClientRect();lotPointer.x=((clientX-rect.left)/rect.width)*2-1;lotPointer.y=-((clientY-rect.top)/rect.height)*2+1;
-  lotRaycaster.setFromCamera(lotPointer,lotCamera);const hit=lotRaycaster.intersectObjects(taxiTargets,false).find(item=>item.object.userData.taxiId);
+  lotRaycaster.setFromCamera(lotPointer,lotCamera);lotScene.updateMatrixWorld(true);const hit=lotRaycaster.intersectObjects(taxiGroup.children,true).find(item=>item.object.userData.taxiId);
   if(!hit)return false;lastLotTapAt=performance.now();dispatchTaxi(hit.object.userData.taxiId);return true;
 }
 $('lot3d').addEventListener('pointerdown',event=>{lotPointerStart={x:event.clientX,y:event.clientY}},{passive:true});
@@ -340,8 +365,14 @@ $('lot3d').addEventListener('pointerup',event=>{
   pickTaxiAt(event.clientX,event.clientY);
 },{passive:true});
 $('lot3d').addEventListener('pointercancel',()=>{lotPointerStart=null},{passive:true});
-// Some touch browsers synthesize click without a matching pointerup on a captured orbit gesture.
+// The click fallback covers browsers that do not deliver a usable pointerup on the canvas.
 $('lot3d').addEventListener('click',event=>{if(performance.now()-lastLotTapAt>220)pickTaxiAt(event.clientX,event.clientY)});
+$('lot3d').addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch')return;
+  const rect=$('lot3d').getBoundingClientRect();lotPointer.x=((event.clientX-rect.left)/rect.width)*2-1;lotPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  lotRaycaster.setFromCamera(lotPointer,lotCamera);lotRenderer.domElement.style.cursor=lotRaycaster.intersectObjects(taxiGroup.children,true).length?'pointer':'grab';
+},{passive:true});
+$('lot3d').addEventListener('pointerleave',()=>{lotRenderer.domElement.style.cursor='grab'},{passive:true});
 const layoutHistory=readHistory("machinori-layouts-v1");
 const queueHistory=readHistory("machinori-queues-v1");
 function readHistory(key){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
@@ -435,6 +466,14 @@ function showToast(text){
   $("toast").textContent=text;$("toast").classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1900);
 }
+function showConfetti(){
+  const host=$("confetti"),colors=Object.values(palette).map(p=>p.color);host.replaceChildren();host.classList.add("show");
+  for(let i=0;i<42;i++){
+    const piece=document.createElement("i");piece.style.setProperty("--x",Math.random()*100+"%");piece.style.setProperty("--c",colors[i%colors.length]);
+    piece.style.setProperty("--duration",2.2+Math.random()*1.4+"s");piece.style.setProperty("--delay",Math.random()*.45+"s");piece.style.setProperty("--drift",Math.round((Math.random()-.5)*150)+"px");host.appendChild(piece);
+  }
+  clearTimeout(confettiTimer);confettiTimer=setTimeout(()=>{host.classList.remove("show");host.replaceChildren()},4200);
+}
 function drawQueue(){
   const host=$("queue");host.innerHTML="";
   for(let i=0;i<queue.length;){
@@ -478,7 +517,7 @@ function drawBays(){
       const p=palette[taxi.color];
       stand.innerHTML='<div class="bayTaxi" style="--car:'+p.color+'"><b>T</b></div><div class="seats" aria-label="'+taxi.load+'人乗車">';
       const seats=stand.querySelector(".seats");
-      for(let j=0;j<currentCapacity;j++){const s=document.createElement("i");s.className="seat"+(j<taxi.load?" on":"");seats.appendChild(s)}
+      for(let j=0;j<currentCapacity;j++){const s=document.createElement("i");s.className="seat"+(j<taxi.load?" on"+(j===taxi.load-1?" fresh":""):"");seats.appendChild(s)}
       stand.innerHTML+='<div class="standName">'+p.name+' '+taxi.load+'/'+currentCapacity+'</div>';
     }else{stand.innerHTML='<div class="standName">あき</div>'}
     host.appendChild(stand);
@@ -505,7 +544,7 @@ function dispatchTaxi(id){
   if(bays.length+outgoingTaxiIds.size>=BAY_LIMIT){showToast("乗り場がいっぱい！先にお客さんを乗せよう");return}
   const blocker=findBlocker(taxi);
   if(blocker){
-    const el=$("taxi-"+id);if(el){el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),600)}
+    const actor=taxiActors.get(id);if(actor)actor.bumpUntil=performance.now()+420;
     showToast("前にタクシーがいるよ。先にそのタクシーを出そう");return;
   }
   outgoingTaxiIds.add(id);const token=roundToken;
@@ -549,8 +588,14 @@ function processBoarding(){
     if(queue.length){left=palette[taxi.color].name;right=palette[queue[0]].name}
     render();
     if(taxi.load>=currentCapacity){
-      bays=bays.filter(t=>t.id!==taxi.id);
-      render();showToast(palette[taxi.color].name+"タクシー出発！乗り場が空いたよ");
+      const stand=$("stands").children[bayIndex],car=stand?.querySelector(".bayTaxi");if(car)car.classList.add("departing");
+      $("message").textContent=palette[taxi.color].name+"タクシーが出発するよ！";
+      setTimeout(()=>{
+        if(token!==roundToken)return;
+        bays=bays.filter(t=>t.id!==taxi.id);render();showToast(palette[taxi.color].name+"タクシー出発！乗り場が空いたよ");
+        busy=false;if(queue.length===0)finish(true);else processBoarding();
+      },430);
+      return;
     }else if(queue.length&&left!==right){
       $("message").textContent="次は"+right+"。合うタクシーを待ってるよ";
     }
@@ -564,10 +609,11 @@ function finish(won){
   $("dialogIcon").textContent=won?"🎉":"🫧";
   $("dialogTitle").textContent=won?"みんな乗れた！":"タクシーが足りないみたい";
   $("dialogText").textContent=won?"町のみんなを送り届けたよ。最高"+bestCombo+"コンボ！":"乗り場がいっぱいで、先頭のお客さんに合うタクシーを入れられないみたい。もう一度、順番を考えてみよう。";
+  if(won)showConfetti();else{$("confetti").classList.remove("show");$("confetti").replaceChildren()}
   $("overlay").classList.add("open");
 }
 function resetGame(){
-  roundToken++;outgoingTaxiIds.clear();taxiRenderSignature=null;
+  roundToken++;outgoingTaxiIds.clear();taxiRenderSignature=null;clearTimeout(confettiTimer);$("confetti").classList.remove("show");$("confetti").replaceChildren();
   const difficulty=$("difficulty").value,settings=difficultySettings[difficulty];
   currentCapacity=settings.capacity;
   const allTaxis=makeRandomLayout(difficulty);
