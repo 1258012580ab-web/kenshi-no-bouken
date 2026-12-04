@@ -188,11 +188,11 @@ addStartDesk();
 function makeTarget(index){
   const theme=themes[courseIndex%themes.length];
   const offset=landings%5;
-  const distances=[3.35,3.55,3.8,3.45,3.95];
-  const heights=[1.11,1.3,1.48,1.2,1.42];
-  const shifts=[.52,-.68,.78,-.58,.44];
-  const width=Math.max(1.22,1.82-.11*offset-.12*courseIndex);
-  const x=currentPlatform.x+distances[offset]+courseIndex*.08,z=THREE.MathUtils.clamp(currentPlatform.z+shifts[(offset+courseIndex)%shifts.length],-1.8,1.8),surfaceY=heights[offset];
+  const distances=[3.45,3.8,4.15,4.35,4.6];
+  const heights=[1.16,1.42,1.68,1.5,1.8];
+  const shifts=[.62,-.92,1.18,-1.08,.8];
+  const width=Math.max(.68,1.5-.15*offset-.1*courseIndex);
+  const x=currentPlatform.x+distances[offset]+courseIndex*.08,z=THREE.MathUtils.clamp(currentPlatform.z+shifts[(offset+courseIndex)%shifts.length],-2,2),surfaceY=heights[offset];
   const group=new THREE.Group();courseObjects.add(group);
   const bookColors=['#ef886d','#f2c25c','#5cbca9','#8e8adf'];
   const layers=Math.max(3,Math.ceil((surfaceY-.12)/.2));
@@ -262,7 +262,7 @@ function animateFlight(dt){
   const surface=targetPlatform.surfaceY+.82;
   if(t>.15&&flight.vy-gravity*t<0&&y<=surface){
     const horizontal=Math.hypot(x-targetPlatform.x,z-targetPlatform.z),rotation=Math.atan2(Math.sin(bottleRoot.rotation.z),Math.cos(bottleRoot.rotation.z));
-    if(horizontal<=targetPlatform.width*.5+.45&&Math.abs(rotation)<.72)landSuccessfully();
+    if(horizontal<=targetPlatform.width*.38+.24&&Math.abs(rotation)<.54)landSuccessfully();
     else failJump();
   }else if(y<-.65||t>2.6){failJump()}
 }
