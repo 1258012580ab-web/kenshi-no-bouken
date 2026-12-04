@@ -155,7 +155,7 @@ let courseIndex=0,landings=0,record=0,state='ready',currentPlatform=null,targetP
 try{record=Number(localStorage.getItem('bottle-flip-best-v1')||0)||0}catch{}
 const powerInput=$('power'),gravity=11.8,START_X=-2.65,START_Z=.1,START_SURFACE=1.08;
 function currentPower(){return Number(powerInput.value)/100}
-function updatePower(){const value=Number(powerInput.value);$('powerRead').textContent=value+'%';powerInput.style.setProperty('--value',value+'%');updatePreview()}
+function updatePower(){const value=Number(powerInput.value);$('powerRead').textContent=value+'%';powerInput.style.setProperty('--value',value+'%');redrawPreview()}
 function routeVector(){const dx=targetPlatform.x-currentPlatform.x,dz=targetPlatform.z-currentPlatform.z;const length=Math.hypot(dx,dz)||1;return{x:dx/length,z:dz/length,distance:length}}
 function flightParams(angle=aimAngle){
   const power=currentPower(),speed=4.5+power*5.5,rad=THREE.MathUtils.degToRad(angle),route=routeVector();
