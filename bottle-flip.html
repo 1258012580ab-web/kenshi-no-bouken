@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10212c">
+<title>びんジャンプ 3D</title>
+<script type="importmap">{"imports":{"three":"./3d-kit/three.module.js"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#f4f8fb;--muted:#b4c5cd;--panel:#10222ddd;--line:#6e879355;--gold:#ffd15a;--mint:#76e2c1;--coral:#ff8e72}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10212c;color:var(--ink);font-family:system-ui,-apple-system,"Yu Gothic UI","Meiryo",sans-serif}
+body{min-height:100dvh;overscroll-behavior:none}
+button,input{font:inherit}
+button{color:inherit}
+#game{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 52% 28%,#34586a 0%,#142b38 62%,#0a1720 100%)}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.brand,.score,.targetCard,.controls,.guide{background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 34px #020b12aa;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;border-radius:17px;padding:8px 13px 8px 9px}
+.brandIcon{width:42px;height:42px;border-radius:13px;background:#ffe7a9;display:grid;place-items:center;font-size:25px;box-shadow:inset 0 -3px #dfbd72}
+h1{font-size:1.15rem;line-height:1.1;margin:0;font-weight:950;letter-spacing:.01em}
+.sub{font-size:.82rem;color:#cee1e7;margin-top:3px;font-weight:700}
+.score{border-radius:15px;padding:9px 12px;min-width:103px;text-align:center;font-size:.9rem;font-weight:900;color:#ffdf83}
+.score small{display:block;color:var(--muted);font-size:.77rem;margin-top:2px}
+.targetCard{position:absolute;top:calc(76px + env(safe-area-inset-top));right:12px;width:min(230px,58vw);padding:10px 13px;border-radius:16px;pointer-events:none}
+.eyebrow{font-size:.75rem;color:var(--mint);font-weight:900;letter-spacing:.06em}
+.targetName{display:block;font-size:1rem;font-weight:900;margin-top:2px}
+.targetTip{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.guide{position:absolute;top:calc(76px + env(safe-area-inset-top));left:12px;width:min(220px,40vw);border-radius:15px;padding:10px 12px;font-size:.83rem;line-height:1.45;font-weight:750;color:#e7f2f5;pointer-events:none}
+.guide b{color:var(--gold)}
+.controls{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px;padding:13px 14px 12px;display:grid;gap:8px}
+.powerHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.powerHead label{font-size:.95rem;font-weight:950}
+.powerRead{font-size:1.05rem;font-weight:950;color:var(--gold);font-variant-numeric:tabular-nums}
+.rangeWrap{position:relative;padding:0 2px}
+input[type=range]{display:block;width:100%;height:34px;margin:0;accent-color:var(--gold);touch-action:pan-x;cursor:pointer}
+.rangeLabels{display:flex;justify-content:space-between;color:#ccdae0;font-size:.76rem;font-weight:750;margin-top:-2px}
+.controlBottom{display:flex;align-items:center;gap:10px;margin-top:1px}
+.status{flex:1;min-width:0;font-size:.86rem;line-height:1.35;font-weight:800;color:#e8f3f6}
+.status strong{color:var(--mint)}
+.buttons{display:flex;gap:8px;align-items:center}
+.action{min-height:47px;padding:0 15px;border:0;border-radius:14px;font-size:.92rem;font-weight:950;cursor:pointer;touch-action:manipulation;transition:transform .12s,filter .12s}
+.action:active{transform:translateY(2px) scale(.98)}
+.action:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.throw{background:linear-gradient(135deg,#ffe080,#ffb94f);color:#26353a;box-shadow:0 4px 0 #b98029}
+.retry{background:#254651;color:#eaf7f7;border:1px solid #8bb8ba66}
+.retry[hidden]{display:none}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-35%) scale(.94);opacity:0;pointer-events:none;max-width:min(88vw,390px);padding:14px 18px;border-radius:18px;background:#0c2028ee;border:1px solid #91e2c68c;box-shadow:0 16px 48px #0007;color:white;text-align:center;font-size:1rem;line-height:1.45;font-weight:900;transition:opacity .18s,transform .18s;z-index:4}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.overlay{position:absolute;inset:0;display:none;place-items:center;padding:18px;background:#08151ccc;z-index:5}
+.overlay.open{display:grid}
+.dialog{width:min(390px,100%);padding:25px 22px;border-radius:24px;background:linear-gradient(150deg,#183847,#10232c);border:1px solid #acd3c566;box-shadow:0 22px 80px #0009;text-align:center}
+.dialogIcon{font-size:3.2rem;animation:pop .55s cubic-bezier(.18,1.5,.3,1) both}
+.dialog h2{font-size:1.45rem;margin:8px 0 5px}
+.dialog p{font-size:.98rem;line-height:1.55;color:#d1e1e6;margin:0 0 17px}
+.dialog .action{width:100%}
+@keyframes pop{from{transform:scale(.55) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@media(max-width:520px){
+ .topbar{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top))}
+ .brand{gap:8px;padding:7px 10px 7px 7px}.brandIcon{width:37px;height:37px;font-size:22px}h1{font-size:1.03rem}.sub{font-size:.75rem}
+ .score{min-width:86px;padding:8px 9px;font-size:.82rem}.score small{font-size:.72rem}
+ .targetCard{top:calc(67px + env(safe-area-inset-top));right:8px;width:min(205px,55vw);padding:8px 10px}
+ .guide{top:calc(67px + env(safe-area-inset-top));left:8px;width:min(155px,39vw);padding:8px 9px;font-size:.75rem}
+ .controls{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom));padding:11px 12px 10px;gap:6px;border-radius:19px}
+ .controlBottom{gap:7px}.status{font-size:.82rem}.action{min-height:45px;padding:0 12px;font-size:.87rem}
+}
+@media(max-width:365px){.guide{width:135px}.targetCard{width:51vw}.buttons{gap:5px}.action{padding:0 9px}}
+@media(max-height:600px){.controls{padding:8px 12px;gap:3px}.topbar{top:calc(6px + env(safe-area-inset-top))}.guide{top:calc(62px + env(safe-area-inset-top))}.targetCard{top:calc(62px + env(safe-area-inset-top))}.rangeLabels{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main id="game" aria-label="びんジャンプ3Dゲーム">
+  <canvas id="world" aria-label="3Dの部屋。指を動かしてびんを投げ、台の上に立てよう" role="img"></canvas>
+  <header class="topbar">
+    <div class="brand"><span class="brandIcon" aria-hidden="true">🧴</span><div><h1>びんジャンプ 3D</h1><div class="sub" id="courseName">ベッドルームコース</div></div></div>
+    <div class="score" aria-live="polite">⭐ <span id="score">0</span> / 5<small>ベスト <span id="best">0</span></small></div>
+  </header>
+  <section class="guide"><b>力</b>はバーで調節。画面を<b>フリック</b>すると、その角度でびんが飛ぶよ。</section>
+  <section class="targetCard"><span class="eyebrow" id="targetStep">つぎの着地場所</span><strong class="targetName" id="targetName">本の山</strong><small class="targetTip" id="targetTip">5回立ててコースクリア！</small></section>
+  <footer class="controls" aria-label="投げる操作">
+    <div class="powerHead"><label for="power">💪 ちから</label><output class="powerRead" id="powerRead" for="power">56%</output></div>
+    <div class="rangeWrap"><input id="power" type="range" min="25" max="90" step="1" value="56" aria-label="投げる力"><div class="rangeLabels"><span>ちかくへ</span><span>とおくへ</span></div></div>
+    <div class="controlBottom"><div class="status" id="status" aria-live="polite">びんから右上へフリックしてみよう</div><div class="buttons"><button class="action retry" id="retry" hidden>もう一度</button><button class="action throw" id="throw">なげる！</button></div></div>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+  <section class="overlay" id="finish" role="dialog" aria-modal="true" aria-labelledby="finishTitle"><div class="dialog"><div class="dialogIcon">🏆</div><h2 id="finishTitle">コースクリア！</h2><p id="finishText">びんを5回立てたよ！</p><button class="action throw" id="nextCourse">つぎのコースへ</button></div></section>
+</main>
+<script type="module">
+import * as THREE from './3d-kit/three.module.js';
+const $=id=>document.getElementById(id);
+const canvas=$('world'),scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+const camera=new THREE.PerspectiveCamera(52,1,.1,90);
+scene.add(new THREE.HemisphereLight(0xd6f1ff,0x536273,2.05));
+const sun=new THREE.DirectionalLight(0xfff1cb,3.3);sun.position.set(-5,10,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.normalBias=.035;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8ad6e9,1.0);fill.position.set(6,5,-7);scene.add(fill);
+const room=new THREE.Group(),courseObjects=new THREE.Group(),effects=new THREE.Group();scene.add(room,courseObjects,effects);
+const mat=(color,roughness=.78,extra={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
+const roomMats={wall:mat('#183746'),floor:mat('#518575'),window:mat('#73bad0',.25,{emissive:'#23546b',emissiveIntensity:.24}),trim:mat('#e5d7b2'),gold:mat('#ffd15a',.35,{emissive:'#9e5e09',emissiveIntensity:.25}),target:mat('#f5c452',.35,{emissive:'#805508',emissiveIntensity:.35})};
+function addMesh(parent,geometry,material,x,y,z,cast=true,receive=true){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=cast;mesh.receiveShadow=receive;parent.add(mesh);return mesh}
+function clearGroup(group){while(group.children.length){const object=group.children[group.children.length-1];group.remove(object);object.traverse?.(part=>{if(part.geometry)part.geometry.dispose();if(part.material){const list=Array.isArray(part.material)?part.material:[part.material];for(const item of list)item.dispose?.()}})}}
+function buildRoom(){
+  addMesh(room,new THREE.PlaneGeometry(80,48),roomMats.floor,0,-.08,0,false,true).rotation.x=-Math.PI/2;
+  const wall=addMesh(room,new THREE.PlaneGeometry(48,15),roomMats.wall,0,6.8,-6,false,true);
+  const win=addMesh(room,new THREE.PlaneGeometry(5.8,3.1),roomMats.window,-.6,4.25,-5.93,false,false);
+  for(const x of [-3.65,2.45])addMesh(room,new THREE.BoxGeometry(.16,3.4,.2),roomMats.trim,x,4.25,-5.84,false,false);
+  for(const y of [2.55,5.95])addMesh(room,new THREE.BoxGeometry(6.25,.16,.2),roomMats.trim,-.6,y,-5.84,false,false);
+  addMesh(room,new THREE.BoxGeometry(.13,3.15,.15),roomMats.trim,-.6,4.25,-5.82,false,false);
+  addMesh(room,new THREE.BoxGeometry(6.15,.17,.42),mat('#dfc89d'),-.6,2.48,-5.65,false,false);
+  const shelfMat=mat('#aa7547'),shelf=new THREE.Group();room.add(shelf);
+  addMesh(shelf,new THREE.BoxGeometry(3.3,.2,.8),shelfMat,-5.6,3.4,-3.9);addMesh(shelf,new THREE.BoxGeometry(3.3,.2,.8),shelfMat,-5.6,5.0,-3.9);
+  for(const x of [-7,-5.6,-4.2])addMesh(shelf,new THREE.BoxGeometry(.14,1.8,.72),mat('#6d513c'),x,4.2,-3.9);
+  const decorColors=['#f18166','#f6c85f','#59bba7','#8a8edd'];
+  for(let i=0;i<7;i++){
+    const x=-6.75+(i%4)*.77,y=3.7+Math.floor(i/4)*1.55;
+    addMesh(room,new THREE.BoxGeometry(.48,.62,.44),mat(decorColors[i%decorColors.length]),x,y,-3.85,true,false);
+  }
+  const lamp= new THREE.Group();room.add(lamp);
+  addMesh(lamp,new THREE.CylinderGeometry(.055,.08,1.7,12),mat('#e5d7b2'),5.3,.85,-4.2,false,false);
+  addMesh(lamp,new THREE.CylinderGeometry(.65,.42,.42,16,1,true),mat('#ffc969',.65,{side:THREE.DoubleSide,emissive:'#aa6c19',emissiveIntensity:.24}),5.3,1.75,-4.2,false,false);
+  const pillow=addMesh(room,new THREE.BoxGeometry(1.6,.24,1.15),mat('#8e8be1'),5.4,.16,-1.8);pillow.rotation.y=-.18;
+}
+buildRoom();
+const bottleRoot=new THREE.Group();scene.add(bottleRoot);
+const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=128;const labelCtx=labelCanvas.getContext('2d');
+labelCtx.fillStyle='#fff8e8';labelCtx.fillRect(0,0,256,128);labelCtx.fillStyle='#287d8a';labelCtx.font='900 56px system-ui,sans-serif';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText('FLIP!',128,64);
+labelCtx.fillStyle='#f0a442';labelCtx.beginPath();labelCtx.arc(222,64,17,0,Math.PI*2);labelCtx.fill();
+const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+function buildBottle(){
+  const shell=new THREE.Group();bottleRoot.add(shell);shell.position.y=-.82;
+  const profile=[[0,.04],[.24,.04],[.34,.1],[.39,.22],[.4,.82],[.38,1.08],[.31,1.22],[.2,1.3],[.18,1.45],[.21,1.48],[.2,1.56],[.16,1.61],[0,1.61]].map(p=>new THREE.Vector2(...p));
+  const body=addMesh(shell,new THREE.LatheGeometry(profile,28),new THREE.MeshPhysicalMaterial({color:'#68d7cf',roughness:.16,metalness:.04,transparent:true,opacity:.46,clearcoat:.9,clearcoatRoughness:.1,side:THREE.DoubleSide}),0,0,0,true,false);
+  const water=addMesh(shell,new THREE.CylinderGeometry(.335,.32,.58,28),new THREE.MeshStandardMaterial({color:'#55bfe2',roughness:.2,transparent:true,opacity:.72,metalness:.04}),0,.39,0,false,false);
+  const label=addMesh(shell,new THREE.CylinderGeometry(.405,.405,.38,32,1,true),new THREE.MeshStandardMaterial({map:labelTexture,roughness:.56,side:THREE.DoubleSide}),0,.76,0,false,false);
+  const cap=addMesh(shell,new THREE.CylinderGeometry(.19,.2,.2,24),mat('#f48b61',.42),0,1.55,0,true,false);
+  for(let i=0;i<9;i++){const rib=addMesh(shell,new THREE.BoxGeometry(.035,.12,.035),mat('#ffd0ad'),-.14+i*.035,1.55,.18,false,false);rib.rotation.y=i*.1;}
+  addMesh(shell,new THREE.TorusGeometry(.2,.035,8,24),mat('#f6ad80'),0,1.45,0,false,false).rotation.x=Math.PI/2;
+  addMesh(shell,new THREE.CylinderGeometry(.055,.055,.035,20),mat('#fff3da'),0,.055,0,false,false);
+}
+buildBottle();
+let previewLine=null;
+const previewMaterial=new THREE.LineDashedMaterial({color:0xffda70,dashSize:.22,gapSize:.14,transparent:true,opacity:.95,depthTest:false});
+previewLine=new THREE.Line(new THREE.BufferGeometry(),previewMaterial);previewLine.renderOrder=10;scene.add(previewLine);
+const themes=[
+  {name:'ベッドルーム',wall:'#183746',floor:'#548a79',sky:'#6aa9bd',accent:'#8f8be0'},
+  {name:'キッチン',wall:'#264451',floor:'#b68c54',sky:'#85bec5',accent:'#f18c65'},
+  {name:'おもちゃのへや',wall:'#24365a',floor:'#546e9a',sky:'#7caaca',accent:'#ffbc60'}
+];
+let courseIndex=0,landings=0,record=0,state='ready',currentPlatform=null,targetPlatform=null,flight=null,drag=null,aimAngle=25,toastTimer=0,lastTime=performance.now();
+try{record=Number(localStorage.getItem('bottle-flip-best-v1')||0)||0}catch{}
+const powerInput=$('power'),gravity=11.8,START_X=-2.65,START_Z=.1,START_SURFACE=1.08;
+function currentPower(){return Number(powerInput.value)/100}
+function updatePower(){const value=Number(powerInput.value);$('powerRead').textContent=value+'%';powerInput.style.setProperty('--value',value+'%');updatePreview()}
+function routeVector(){const dx=targetPlatform.x-currentPlatform.x,dz=targetPlatform.z-currentPlatform.z;const length=Math.hypot(dx,dz)||1;return{x:dx/length,z:dz/length,distance:length}}
+function flightParams(angle=aimAngle){
+  const power=currentPower(),speed=4.5+power*5.5,rad=THREE.MathUtils.degToRad(angle),route=routeVector();
+  const vx=speed*Math.cos(rad),vy=speed*Math.sin(rad),height=targetPlatform.surfaceY-currentPlatform.surfaceY;
+  const disc=vy*vy-2*gravity*height;
+  const time=disc>=0?(vy+Math.sqrt(disc))/gravity:Math.max(.38,vy/gravity*1.8);
+  const cycles=.72+power*.5;
+  return{power,speed,rad,route,vx,vy,time,spin:Math.PI*2*cycles/Math.max(.3,time)};
+}
+function redrawPreview(){
+  if(state==='flying'||state==='complete'||!currentPlatform||!targetPlatform){previewLine.visible=false;return}
+  const params=flightParams(),originY=currentPlatform.surfaceY+.82,originX=currentPlatform.x,originZ=currentPlatform.z;
+  const points=[];const maxT=Math.min(2.0,Math.max(.8,params.time+.28));
+  for(let i=0;i<=34;i++){
+    const t=maxT*i/34;const x=originX+params.route.x*params.vx*t,z=originZ+params.route.z*params.vx*t,y=originY+params.vy*t-.5*gravity*t*t;
+    points.push(new THREE.Vector3(x,y,z));if(i>4&&y<targetPlatform.surfaceY+.35)break;
+  }
+  previewLine.geometry.dispose();previewLine.geometry=new THREE.BufferGeometry().setFromPoints(points);previewLine.computeLineDistances();previewLine.visible=true;
+}
+function box(parent,x,y,z,w,h,d,material,cast=true){return addMesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z,cast,true)}
+function addStartDesk(){
+  const wood=mat('#b77a4e'),edge=mat('#e0a26d');
+  box(room,START_X,START_SURFACE-.12,START_Z,4.8,.24,3.2,edge);
+  box(room,START_X,START_SURFACE-.28,START_Z,4.55,.13,3.0,wood);
+  for(const dx of [-1.9,1.9])for(const dz of [-1.15,1.15])box(room,START_X+dx,(START_SURFACE-.4)/2,START_Z+dz,.19,START_SURFACE-.4,.19,wood);
+  const coaster=addMesh(room,new THREE.CylinderGeometry(.42,.42,.06,24),mat('#78cbb3'),START_X-1.35,START_SURFACE+.035,START_Z+.7,false,true);
+  addMesh(room,new THREE.TorusGeometry(.31,.035,8,28),mat('#e8f2de'),START_X-1.35,START_SURFACE+.075,START_Z+.7,false,false).rotation.x=Math.PI/2;
+}
+addStartDesk();
+function makeTarget(index){
+  const theme=themes[courseIndex%themes.length];
+  const offset=landings%5;
+  const distances=[3.35,3.55,3.8,3.45,3.95];
+  const heights=[1.11,1.3,1.48,1.2,1.42];
+  const shifts=[.52,-.68,.78,-.58,.44];
+  const width=Math.max(1.22,1.82-.11*offset-.12*courseIndex);
+  const x=currentPlatform.x+distances[offset]+courseIndex*.08,z=THREE.MathUtils.clamp(currentPlatform.z+shifts[(offset+courseIndex)%shifts.length],-1.8,1.8),surfaceY=heights[offset];
+  const group=new THREE.Group();courseObjects.add(group);
+  const bookColors=['#ef886d','#f2c25c','#5cbca9','#8e8adf'];
+  const layers=Math.max(3,Math.ceil((surfaceY-.12)/.2));
+  for(let i=0;i<layers;i++){
+    const bookHeight=.18,y=.1+i*.19,material=mat(bookColors[(i+index+courseIndex)%bookColors.length],.72);
+    const wobble=(i%2?-.08:.08),layerWidth=width-.12-(i%3)*.06;
+    const book=box(group,x+wobble,y,z,layerWidth,bookHeight,1.7-(i%2)*.12,material,true);book.rotation.y=(i%2?-.035:.035);
+    box(group,x+wobble,y-.055,z+.864,layerWidth*.84,.032,.025,mat('#fff2d2'),false);
+  }
+  box(group,x,surfaceY-.045,z,width+.05,.12,1.84,mat('#e8dfc4'),false);
+  const pad=addMesh(group,new THREE.CylinderGeometry(.42,.42,.06,32),roomMats.target,x,surfaceY+.045,z,false,false);
+  const ring=addMesh(group,new THREE.TorusGeometry(.48,.045,8,40),roomMats.gold,x,surfaceY+.095,z,false,false);ring.rotation.x=Math.PI/2;
+  const marker=addMesh(group,new THREE.ConeGeometry(.13,.25,8),mat('#fff0b2',.45,{emissive:'#9e751a',emissiveIntensity:.4}),x,surfaceY+.4,z,false,false);marker.rotation.z=Math.PI;
+  return{x,z,surfaceY,width,group,ring,marker,index,name:['本の山','おもちゃ箱','クッション','まくらタワー','小さな台'][offset]};
+}
+function setCourseTheme(){
+  const theme=themes[courseIndex%themes.length];roomMats.wall.color.set(theme.wall);roomMats.floor.color.set(theme.floor);roomMats.window.color.set(theme.sky);roomMats.gold.color.set(theme.accent);roomMats.target.color.set(theme.accent);scene.background=new THREE.Color(theme.sky);
+  $('courseName').textContent=theme.name+'コース';
+}
+function updateHud(){
+  $('score').textContent=landings;$('best').textContent=record;
+  $('targetStep').textContent='つぎの着地場所 '+(landings+1);
+  $('targetName').textContent=targetPlatform?targetPlatform.name:'ゴール！';
+  $('targetTip').textContent='あと '+Math.max(0,5-landings)+' 回、立てて着地！';
+  if(state==='ready')$('status').innerHTML='びんから右上へフリックしてみよう';
+  redrawPreview();
+}
+function beginCourse(){
+  clearGroup(courseObjects);clearGroup(effects);setCourseTheme();landings=0;state='ready';flight=null;drag=null;
+  currentPlatform={x:START_X,z:START_Z,surfaceY:START_SURFACE,width:4.8};
+  bottleRoot.position.set(START_X,START_SURFACE+.82,START_Z);bottleRoot.rotation.set(0,0,0);bottleRoot.scale.setScalar(1);
+  targetPlatform=makeTarget(0);$('finish').classList.remove('open');$('retry').hidden=true;updateHud();
+}
+function showToast(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1650)}
+function updateAimFromDrag(dx,dy){
+  const horizontal=Math.max(18,Math.abs(dx)),upward=Math.max(-dy,0)+18;
+  aimAngle=THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan2(upward,horizontal)),14,66);
+  $('status').innerHTML='角度 <strong>'+Math.round(aimAngle)+'°</strong> ・はなすと投げる';redrawPreview();
+}
+function throwBottle(angle=aimAngle){
+  if(state!=='ready')return;
+  const params=flightParams(angle);state='flying';$('retry').hidden=true;$('status').textContent='びんがくるくる飛んでる！';redrawPreview();
+  flight={elapsed:0,startX:currentPlatform.x,startY:currentPlatform.surfaceY+.82,startZ:currentPlatform.z,route:params.route,vx:params.vx,vy:params.vy,spin:params.spin,angle,landed:false};
+}
+function finishCourse(){
+  state='complete';$('status').textContent='5回連続で立った！';$('finishText').textContent='びんを5回立てたよ。次は別のへやにチャレンジ！';$('finish').classList.add('open');redrawPreview();
+}
+function landSuccessfully(){
+  flight.landed=true;state='ready';flight=null;landings++;currentPlatform={x:targetPlatform.x,z:targetPlatform.z,surfaceY:targetPlatform.surfaceY,width:targetPlatform.width};
+  bottleRoot.position.set(currentPlatform.x,currentPlatform.surfaceY+.82,currentPlatform.z);bottleRoot.rotation.set(0,0,0);
+  for(let i=0;i<8;i++){
+    const star=addMesh(effects,new THREE.IcosahedronGeometry(.09,0),mat(i%2?'#ffe281':'#81e5c6',.32,{emissive:i%2?'#b57a18':'#1a725c',emissiveIntensity:.25}),currentPlatform.x+(Math.random()-.5)*1.1,currentPlatform.surfaceY+.4+Math.random()*.65,currentPlatform.z+(Math.random()-.5)*.9,true,false);
+    star.userData.phase=Math.random()*Math.PI*2;star.userData.baseY=star.position.y;
+  }
+  if(landings>record){record=landings;try{localStorage.setItem('bottle-flip-best-v1',String(record))}catch{}}
+  if(landings>=5){updateHud();finishCourse();return}
+  targetPlatform=makeTarget(landings);$('status').innerHTML='<strong>ナイス！</strong> つぎの台をねらおう';updateHud();
+}
+function failJump(){
+  state='failed';flight=null;$('retry').hidden=false;$('status').textContent='おしい！ 力か角度を変えてもう一度';showToast('びんがころんじゃった！力か角度を変えてみよう');redrawPreview();
+}
+function animateFlight(dt){
+  if(state!=='flying'||!flight)return;
+  flight.elapsed+=dt;const t=flight.elapsed,dist=flight.vx*t;
+  const x=flight.startX+flight.route.x*dist,z=flight.startZ+flight.route.z*dist,y=flight.startY+flight.vy*t-.5*gravity*t*t;
+  bottleRoot.position.set(x,y,z);bottleRoot.rotation.z=flight.spin*t;bottleRoot.rotation.x=Math.sin(t*10)*.09;
+  const surface=targetPlatform.surfaceY+.82;
+  if(t>.15&&flight.vy-gravity*t<0&&y<=surface){
+    const horizontal=Math.hypot(x-targetPlatform.x,z-targetPlatform.z),rotation=Math.atan2(Math.sin(bottleRoot.rotation.z),Math.cos(bottleRoot.rotation.z));
+    if(horizontal<=targetPlatform.width*.5+.45&&Math.abs(rotation)<.72)landSuccessfully();
+    else failJump();
+  }else if(y<-.65||t>2.6){failJump()}
+}
+function animateCamera(){
+  const followX=state==='flying'?bottleRoot.position.x:currentPlatform.x,followZ=state==='flying'?bottleRoot.position.z:currentPlatform.z;
+  const desired=new THREE.Vector3(followX-1.2,5.6,followZ+12.2);camera.position.lerp(desired,.065);camera.lookAt(followX+1.15,1.65,followZ-.15);
+}
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();redrawPreview()}
+new ResizeObserver(resize).observe(document.body);window.addEventListener('resize',resize,{passive:true});resize();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.035,(now-lastTime)/1000);lastTime=now;animateFlight(dt);animateCamera();
+  if(targetPlatform?.ring){const pulse=1+Math.sin(now*.0038)*.08;targetPlatform.ring.scale.setScalar(pulse);targetPlatform.marker.position.y=targetPlatform.surfaceY+.39+Math.sin(now*.004)*.07}
+  for(const star of effects.children){star.rotation.x+=dt*1.4;star.rotation.y+=dt*1.8;star.position.y=star.userData.baseY+Math.sin(now*.003+star.userData.phase)*.08}
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+canvas.addEventListener('pointerdown',event=>{
+  if(state!=='ready')return;drag={x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false};canvas.setPointerCapture?.(event.pointerId);
+},{passive:true});
+canvas.addEventListener('pointermove',event=>{
+  if(!drag||state!=='ready')return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag.lastX=event.clientX;drag.lastY=event.clientY;
+  if(Math.hypot(dx,dy)>9){drag.moved=true;updateAimFromDrag(dx,dy)}
+},{passive:true});
+canvas.addEventListener('pointerup',event=>{
+  if(!drag)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y,shouldThrow=drag.moved&&Math.hypot(dx,dy)>22;drag=null;
+  if(shouldThrow)throwBottle(aimAngle);
+},{passive:true});
+canvas.addEventListener('pointercancel',()=>{drag=null;redrawPreview()},{passive:true});
+powerInput.addEventListener('input',updatePower);
+$('throw').addEventListener('click',()=>throwBottle(aimAngle));
+$('retry').addEventListener('click',()=>{
+  if(state!=='failed')return;state='ready';flight=null;bottleRoot.position.set(currentPlatform.x,currentPlatform.surfaceY+.82,currentPlatform.z);bottleRoot.rotation.set(0,0,0);$('retry').hidden=true;$('status').innerHTML='力と角度を決めて、もう一度！';updateHud();
+});
+$('nextCourse').addEventListener('click',()=>{courseIndex++;beginCourse()});
+window.addEventListener('keydown',event=>{if(event.code==='Space'&&state==='ready'){event.preventDefault();throwBottle(aimAngle)}});
+setCourseTheme();beginCourse();updatePower();
+</script>
+</body>
+</html>
