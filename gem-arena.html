@@ -8,8 +8,13 @@
 @media(max-width:650px){:root{--top:66px;--bottom:105px}#menu{gap:7px;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#152647e8 0%,#17244938 65%,#10193655 100%)}.brandMark{width:31px;height:31px;font-size:1.1rem;border-radius:9px}.brand strong{font-size:.8rem}.brand small{font-size:.58rem}.sound{width:34px;height:34px}.menuShow{min-height:125px;align-items:flex-end}.heroInfo{width:100%;text-shadow:0 2px 8px #10213e}.heroInfo h1,.heroInfo .eyebrow,.heroInfo .stats{display:none}.heroInfo h2{font-size:1.15rem;margin:0}.heroInfo p{font-size:.78rem;line-height:1.25;margin:2px 0}.previewSpace{display:none}.menuBottom{gap:7px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.card,.card[aria-pressed=true]{padding:5px 7px;border-radius:10px}.cardIcon{width:25px;height:25px;margin-right:3px;font-size:1rem;border-radius:7px}.card b{font-size:.79rem}.card small{font-size:.67rem;margin:2px 0}.sectionTitle{font-size:.78rem;margin-bottom:4px}.sectionTitle small{font-size:.65rem}.settings{gap:5px;flex-wrap:nowrap;align-items:end}.setting{gap:2px}.setting>span{font-size:.62rem}.segments{padding:2px;gap:1px;border-radius:8px}.segments button{padding:5px 5px;font-size:.68rem}.primary{min-height:41px;padding:8px 12px;border-radius:11px;font-size:.85rem}#start{min-width:75px;margin-left:auto}.hint{font-size:.62rem}.hudStat strong,.hudCenter strong{font-size:.95rem}.hudStat small,.hudCenter small{font-size:.59rem}#hud{gap:6px;padding-left:8px;padding-right:8px}.hudCenter{min-width:48px}.pauseBtn{width:32px;height:32px}.stick{width:77px;height:77px}.aimStick{width:73px;height:73px}.knob{width:32px;height:32px}.action{min-width:43px;height:42px;font-size:.65rem}.actions{gap:5px}.controlHelp{display:none}}
 @media(max-height:580px){#menu{padding-top:8px;padding-bottom:8px;gap:5px}.menuShow{min-height:75px}.heroInfo h1{font-size:1.7rem}.heroInfo .stats{display:none}.hint{display:none}.card,.card[aria-pressed=true]{padding:5px 8px}.cardIcon{width:23px;height:23px}.sectionTitle{margin-bottom:3px}:root{--top:58px;--bottom:78px}.stick,.aimStick{width:62px;height:62px}.action{height:36px;min-width:38px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+<style>
+#mini{display:none;position:absolute;top:10px;right:10px;width:108px;height:132px;border:1px solid #d4eeff9c;border-radius:12px;background:#152a48dc;box-shadow:0 3px 12px #13234055;pointer-events:none}
+body.playing #mini{display:block}
+@media(max-width:650px){#mini{width:78px;height:96px;top:6px;right:6px}}
 </style></head><body>
-<div id="stage"><canvas id="world" aria-label="3Dアリーナ"></canvas></div>
+<div id="stage"><canvas id="world" aria-label="3Dアリーナ"></canvas><canvas id="mini" width="216" height="264" aria-label="ミニマップ"></canvas></div>
 <main id="menu"><header class="menuHead"><div class="brand"><div class="brandMark">◆</div><div><strong>PRISM LEAGUE</strong><small>GEM ARENA 3D</small></div></div><button class="sound" id="sound" aria-label="音を切り替える">🔊</button></header>
 <section class="menuShow"><div class="heroInfo"><div class="eyebrow">FIGHTER SELECT</div><h1>ジェムアリーナ</h1><h2 id="heroName"></h2><p id="heroDesc"></p><div class="stats" id="stats"></div></div><div class="previewSpace"></div></section>
 <section class="menuBottom"><div><div class="sectionTitle">ファイターを選ぶ <small>タップで切り替え</small></div><div class="cards" id="cards"></div></div><div class="settings"><div class="setting"><span>アリーナ</span><div class="segments" id="maps"><button data-map="garden" aria-pressed="true">庭園</button><button data-map="ruins" aria-pressed="false">遺跡</button></div></div><div class="setting"><span>AIの強さ</span><div class="segments" id="levels"><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button></div></div><button class="primary" id="start">スタート ▶</button></div><p class="hint">宝石を10こ集めよう。移動して攻撃ボタンを長押し。攻撃ボタンを引くと方向をねらえるよ。PCは WASD・クリック・Shift・E。</p></section></main>
@@ -35,11 +40,11 @@ const layouts={
 let hero=heroes[0], map='garden', level='hard', mode='menu', sound=true;
 try{sound=localStorage.getItem('prism-sound')!=='off'}catch{}
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 const world=new T.Scene(), preview=new T.Scene(), cam=new T.OrthographicCamera(-10,10,10,-10,.1,100), pcam=new T.OrthographicCamera(-10,10,10,-10,.1,100);
 world.background=new T.Color('#79c9de');preview.background=new T.Color('#547cc1');
 world.fog=new T.FogExp2('#79c9de',.011);preview.fog=new T.FogExp2('#547cc1',.015);
-function lights(s){s.add(new T.HemisphereLight(0xe8faff,0x47608e,2.1));const sun=new T.DirectionalLight(0xffe5bc,3);sun.position.set(-9,20,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:65});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;s.add(sun);const rim=new T.DirectionalLight(0x99bfff,1.3);rim.position.set(5,8,-12);s.add(rim)}
+function lights(s){s.add(new T.HemisphereLight(0xe8faff,0x47608e,1.65));const sun=new T.DirectionalLight(0xffe5bc,2.45);sun.position.set(-9,20,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:65});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;s.add(sun);const rim=new T.DirectionalLight(0x99bfff,.9);rim.position.set(5,8,-12);s.add(rim)}
 lights(world);lights(preview);
 const mats=new Map();
 function mat(c,glow=0){const key=c+':'+glow;if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color:c,roughness:.72,flatShading:true,emissive:c,emissiveIntensity:glow}));return mats.get(key)}
@@ -101,7 +106,7 @@ let arena=group(world), obstacles=[], groundTex=null;
 const water=mesh(world,new T.PlaneGeometry(160,160),'#62b9d3',0,-3.5,0);water.rotation.x=-Math.PI/2;water.castShadow=false;
 const ripples=[];
 for(let i=0;i<32;i++){const a=i*2.399,r=18+(i%6)*3;const g=group(world);g.position.set(Math.cos(a)*r,-3.43,Math.sin(a)*r);ring(g,.4+(i%4)*.19,.025,'#a8e1e8');ripples.push(g)}
-function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.removeFromParent()}
+function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.ownLabel){o.material.map.dispose();o.material.dispose()}});g.removeFromParent()}
 function buildArena(){
  disposeGroup(arena);arena=group(world);if(groundTex)groundTex.dispose();obstacles=layouts[map].map(([x,z,w,d,type])=>({x,z,w,d,type}));
  const edge=map==='garden'?'#4b7381':'#52527d', trim=map==='garden'?'#f0c46d':'#e8b2ec';
@@ -126,7 +131,7 @@ function buildArena(){
 buildArena();
 const dyn=group(world), actors=[], gems=[], shots=[], effects=[];
 const keys=new Set(), moveInput=V(), aimInput=V(), ray=new T.Raycaster(), floorPlane=new T.Plane(new T.Vector3(0,1,0),0), hitPoint=new T.Vector3();
-let player=null, time=105, spawnClock=3.2, elapsed=0, attackHeld=false, mouseHeld=false, aimActive=false, pointerAim=null, noticeTimer=0, audioCtx=null, last=performance.now(), accumulator=0, resultWinner=null;
+let player=null, time=105, spawnClock=3.2, elapsed=0, attackHeld=false, mouseHeld=false, aimActive=false, pointerAim=null, noticeTimer=0, audioCtx=null, last=performance.now(), accumulator=0, resultWinner=null, camX=0,camZ=0,viewHeight=15.5,miniClock=0;
 function blocked(x,z,r=.43){if(x< -10.55+r-.43||x>10.55-r+.43||z< -12.55+r-.43||z>12.55-r+.43)return true;return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)}
 function slide(a,dx,dz){let x=clamp(a.x+dx,-10.55,10.55),z=clamp(a.z+dz,-12.55,12.55);if(!blocked(x,a.z))a.x=x;if(!blocked(a.x,z))a.z=z}
 function clearLine(a,b,r=.12){const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/.35);for(let i=1;i<n;i++)if(blocked(a.x+dx*i/n,a.z+dz*i/n,r))return false;return true}
@@ -159,10 +164,19 @@ function beep(kind){
  }catch{}
 }
 function notify(s){$('notice').textContent=s;$('notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1450)}
+function actorLabel(root,name,bot){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+ g.fillStyle=bot?'#582a43':'#123e53';g.fillRect(3,5,250,54);g.fillStyle=bot?'#ff94a8':'#7fffe4';g.fillRect(3,5,6,54);
+ g.fillStyle='#ffffff';g.font='bold 29px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name,130,33,225);
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+ const tag=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,transparent:true}));
+ tag.position.y=2.78;tag.scale.set(1.7,.425,1);tag.userData.ownLabel=true;root.add(tag);return tag;
+}
 function makeActor(h,id,name,x,z,bot){
  const factor=bot?levels[level].hp:1,root=group(dyn),model=makeHero(root,h,bot),bill=group(root);
  bill.position.y=2.22;box(bill,1.1,.115,.05,'#25304e');const fill=box(bill,1,.075,.06,bot?'#ff7887':'#75f6bd',0,0,.025);
  const arrow=mesh(root,new T.ConeGeometry(.14,.25,4),bot?'#ff7887':'#8af6df',0,2.48,0,.35);arrow.rotation.z=Math.PI;
+ actorLabel(root,bot?name:'YOU ・ '+name,bot);
  const a={h,id,name,bot,root,model,bill,fill,arrow,x,z,dx:0,dz:bot?1:-1,hp:Math.round(h.hp*factor),maxHp:Math.round(h.hp*factor),gems:0,charge:0,cd:0,dashCd:0,dashTime:0,inv:0,shield:0,respawn:0,alive:true,attackAnim:0,lastHit:0,think:0,pathTime:0,path:[],goal:null,strafe:Math.random()<.5?-1:1};
  return a;
 }
@@ -287,7 +301,7 @@ function setMode(m){
  resize();
 }
 function start(){
- clearMatch();buildArena();time=105;elapsed=0;spawnClock=3.2;accumulator=0;resultWinner=null;
+ clearMatch();buildArena();time=105;elapsed=0;spawnClock=3.2;accumulator=0;resultWinner=null;camX=0;camZ=10;miniClock=0;
  player=makeActor(hero,0,hero.name,0,10,false);actors.push(player);
  const options=heroes.filter(h=>h!==hero),spawns=[[-8,-10],[8,-10],[0,-10]];
  options.forEach((h,i)=>actors.push(makeActor(h,i+1,['SPARK','MOSS','NOVA'][i],spawns[i][0],spawns[i][1],true)));
@@ -333,7 +347,24 @@ function step(dt){
  }
  if(actors.some(a=>a.gems>=10)||time<=0)finishMatch();
 }
+function drawMini(){
+ const c=$('mini'),g=c.getContext('2d'),sx=x=>15+(x+11)/22*186,sz=z=>15+(z+13)/26*234;
+ g.clearRect(0,0,216,264);g.fillStyle='#26466a';g.fillRect(15,15,186,234);
+ g.strokeStyle='#99c9e5';g.lineWidth=2;g.strokeRect(15,15,186,234);
+ for(const o of obstacles){g.fillStyle='#7395ae';g.fillRect(sx(o.x-o.w/2),sz(o.z-o.d/2),o.w/22*186,o.d/26*234)}
+ for(const gem of gems){g.fillStyle='#8affde';g.beginPath();g.arc(sx(gem.x),sz(gem.z),2.6,0,Math.PI*2);g.fill()}
+ for(const a of actors){if(!a.alive)continue;g.fillStyle=a.bot?'#ff889e':'#fff0a0';g.beginPath();g.arc(sx(a.x),sz(a.z),a.bot?4.3:6,0,Math.PI*2);g.fill();if(!a.bot){g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke()}}
+}
+function followCamera(){
+ if(!player)return;
+ const aspect=cam.right/cam.top/2*2; // horizontal camera half-width relative to half-height
+ const xLimit=Math.max(0,11-viewHeight*aspect/2),zLimit=Math.max(0,13-viewHeight/(2*.76));
+ const tx=clamp(player.x,-xLimit,xLimit),tz=clamp(player.z,-zLimit,zLimit);
+ camX+=(tx-camX)*.13;camZ+=(tz-camZ)*.13;
+ cam.position.set(camX,28,camZ+24);cam.lookAt(camX,0,camZ);
+}
 function visual(t){
+ followCamera();if(mode==='playing'&&t>=miniClock){drawMini();miniClock=t+.12}
  for(const a of actors){
   if(!a.alive)continue;
   a.root.position.set(a.x,0,a.z);a.model.rotation.y=Math.atan2(a.dx,a.dz);
@@ -349,7 +380,7 @@ function visual(t){
 function resize(){
  const w=Math.max(1,$('stage').clientWidth),h=Math.max(1,$('stage').clientHeight),aspect=w/h;
  renderer.setSize(w,h,false);
- const view=Math.max(23.5,25.5/aspect);cam.left=-view*aspect/2;cam.right=view*aspect/2;cam.top=view/2;cam.bottom=-view/2;
+ const view=Math.max(15.5,12/aspect);viewHeight=view;cam.left=-view*aspect/2;cam.right=view*aspect/2;cam.top=view/2;cam.bottom=-view/2;
  cam.position.set(0,28,24);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
  const mobile=innerWidth<=650,ph=mobile?9.5:7.8,pw=ph*aspect,sx=mobile?0:-pw*.24,sy=mobile?-ph*.24:0;
  pcam.left=-pw/2+sx;pcam.right=pw/2+sx;pcam.top=ph/2+sy;pcam.bottom=-ph/2+sy;
