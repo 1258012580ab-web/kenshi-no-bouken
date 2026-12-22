@@ -12,16 +12,17 @@
 <style>
 #mini{display:none;position:absolute;top:10px;right:10px;width:108px;height:132px;border:1px solid #d4eeff9c;border-radius:12px;background:#152a48dc;box-shadow:0 3px 12px #13234055;pointer-events:none}
 body.playing #mini{display:block}
-@media(max-width:650px){#mini{width:78px;height:96px;top:6px;right:6px}}
+.difficultyChoice{display:grid;gap:7px;margin:14px 0;text-align:left}.difficultyChoice>span{font-size:.85rem;color:var(--muted);font-weight:850}.difficultyChoice .segments{flex-wrap:wrap}.difficultyChoice .segments button{flex:1}
+@media(max-width:650px){#mini{width:78px;height:96px;top:6px;right:6px}.settings{flex-wrap:wrap}.settings #start{min-width:90px}.segments button{padding:6px 6px}}
 </style></head><body>
 <div id="stage"><canvas id="world" aria-label="3Dアリーナ"></canvas><canvas id="mini" width="216" height="264" aria-label="ミニマップ"></canvas></div>
 <main id="menu"><header class="menuHead"><div class="brand"><div class="brandMark">◆</div><div><strong>PRISM LEAGUE</strong><small>GEM ARENA 3D</small></div></div><button class="sound" id="sound" aria-label="音を切り替える">🔊</button></header>
 <section class="menuShow"><div class="heroInfo"><div class="eyebrow">FIGHTER SELECT</div><h1>ジェムアリーナ</h1><h2 id="heroName"></h2><p id="heroDesc"></p><div class="stats" id="stats"></div></div><div class="previewSpace"></div></section>
-<section class="menuBottom"><div><div class="sectionTitle">ファイターを選ぶ <small>タップで切り替え</small></div><div class="cards" id="cards"></div></div><div class="settings"><div class="setting"><span>アリーナ</span><div class="segments" id="maps"><button data-map="garden" aria-pressed="true">庭園</button><button data-map="ruins" aria-pressed="false">遺跡</button></div></div><div class="setting"><span>AIの強さ</span><div class="segments" id="levels"><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button></div></div><button class="primary" id="start">スタート ▶</button></div><p class="hint">宝石を10こ集めよう。移動して攻撃ボタンを長押し。攻撃ボタンを引くと方向をねらえるよ。PCは WASD・クリック・Shift・E。</p></section></main>
+<section class="menuBottom"><div><div class="sectionTitle">ファイターを選ぶ <small>タップで切り替え</small></div><div class="cards" id="cards"></div></div><div class="settings"><div class="setting"><span>アリーナ</span><div class="segments" id="maps"><button data-map="garden" aria-pressed="true">庭園</button><button data-map="ruins" aria-pressed="false">遺跡</button></div></div><div class="setting"><span>AIの強さ</span><div class="segments" id="levels"><button data-level="easy" aria-pressed="false">やさしい</button><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button><button data-level="master" aria-pressed="false">超最強</button></div></div><button class="primary" id="start">スタート ▶</button></div><p class="hint">宝石を10こ集めよう。移動して攻撃ボタンを長押し。攻撃ボタンを引くと方向をねらえるよ。PCは WASD・クリック・Shift・E。</p></section></main>
 <header id="hud" hidden><div class="hudStat"><small id="heroHud">HP</small><strong id="hpText">120 / 120</strong><div class="hudHp"><i id="hpFill"></i></div></div><div class="hudCenter"><small>のこり</small><strong id="clock">1:45</strong></div><div class="hudRight"><small id="lead">ジェム</small><strong class="scorePill" id="score">◆ 0 / 10</strong></div><button class="pauseBtn" id="pause" aria-label="一時停止">Ⅱ</button></header>
 <footer id="controls" hidden><div class="stick" id="moveStick" aria-label="移動スティック"><i class="knob"></i><span class="stickLabel">移動</span></div><div class="controlHelp">WASD / 矢印で移動<br>クリックで攻撃 · Shiftで回避 · Eで必殺</div><div class="actions"><button class="action" id="dash"><b>➜</b>回避</button><button class="action" id="special"><b>✦</b><span id="charge">0%</span></button><button class="aimStick" id="attack" aria-label="攻撃。引いてねらう"><i class="knob"></i><span>攻撃</span></button></div></footer>
 <div class="notice" id="notice" role="status"></div>
-<section class="modal" id="pauseModal" hidden><div class="panel modalBox"><div class="eyebrow">PAUSED</div><h2>一時停止</h2><div class="modalActions"><button class="primary" id="resume">つづける</button><button class="secondary" id="toMenu">キャラ選択へ</button></div></div></section>
+<section class="modal" id="pauseModal" hidden><div class="panel modalBox"><div class="eyebrow">PAUSED</div><h2>一時停止</h2><div class="difficultyChoice"><span>AIの強さを変更</span><div class="segments" id="pauseLevels"><button data-level="easy" aria-pressed="false">やさしい</button><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button><button data-level="master" aria-pressed="false">超最強</button></div><span>再開すると新しい強さになるよ。</span></div><div class="modalActions"><button class="primary" id="resume">つづける</button><button class="secondary" id="toMenu">キャラ選択へ</button></div></div></section>
 <section class="modal" id="result" hidden><div class="panel modalBox"><div class="eyebrow">MATCH RESULT</div><h2 id="resultTitle"></h2><p id="resultText"></p><div class="modalActions"><button class="primary" id="rematch">もう一回</button><button class="secondary" id="resultMenu">キャラ選択へ</button></div></div></section>
 <script type="module">
 import * as T from './3d-kit/three.module.js';
@@ -32,13 +33,13 @@ const heroes=[
  {id:'gou',name:'ゴウ',type:'守護者',icon:'⬢',color:'#56bd82',trim:'#d1f58a',hp:155,speed:4.25,damage:39,rate:.9,range:8,style:'heavy',desc:'体力が高く、一撃が重い。必殺は守りを固めて周囲を攻撃する。',skill:'守護バースト'},
  {id:'mina',name:'ミナ',type:'疾風',icon:'ϟ',color:'#cc6bc9',trim:'#ffd28e',hp:85,speed:6.4,damage:15,rate:.24,range:8,style:'rapid',desc:'すばやい移動と連続攻撃が得意。必殺は扇状に広がる光の波。',skill:'疾風ラッシュ'}
 ];
-const levels={normal:{hp:.9,rate:1.3,aim:.20,speed:.83,dodge:.25},hard:{hp:1,rate:1,aim:.11,speed:.93,dodge:.65},expert:{hp:1.12,rate:.82,aim:.045,speed:1.02,dodge:.92}};
+const levels={easy:{hp:.75,rate:1.65,aim:.36,speed:.70,dodge:.10},normal:{hp:.9,rate:1.3,aim:.20,speed:.83,dodge:.25},hard:{hp:1,rate:1,aim:.11,speed:.93,dodge:.65},expert:{hp:1.12,rate:.82,aim:.045,speed:1.02,dodge:.92},master:{hp:1.2,rate:.72,aim:.018,speed:1.08,dodge:1}};
 const layouts={
  garden:[[-6.8,-8,3,1.3,'leaf'],[6.8,-8,3,1.3,'leaf'],[-6.8,8,3,1.3,'leaf'],[6.8,8,3,1.3,'leaf'],[-3.4,-3.7,1.4,3,'stone'],[3.4,3.7,1.4,3,'stone'],[3.8,-3.8,2.8,1.25,'leaf'],[-3.8,3.8,2.8,1.25,'leaf']],
  ruins:[[-7.5,-7,1.6,3.3,'stone'],[7.5,7,1.6,3.3,'stone'],[7.5,-7,1.6,3.3,'stone'],[-7.5,7,1.6,3.3,'stone'],[-3,-4.8,3,1.3,'stone'],[3,4.8,3,1.3,'stone'],[4,-1,1.4,2.8,'crystal'],[-4,1,1.4,2.8,'crystal']]
 };
 let hero=heroes[0], map='garden', level='hard', mode='menu', sound=true;
-try{sound=localStorage.getItem('prism-sound')!=='off'}catch{}
+try{sound=localStorage.getItem('prism-sound')!=='off';const saved=localStorage.getItem('prism-level');if(saved&&Object.hasOwn(levels,saved))level=saved}catch{}
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 const world=new T.Scene(), preview=new T.Scene(), cam=new T.OrthographicCamera(-10,10,10,-10,.1,100), pcam=new T.OrthographicCamera(-10,10,10,-10,.1,100);
@@ -399,7 +400,13 @@ $('cards').addEventListener('click',e=>{
 function segments(id,attr,apply){
  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;apply(b.dataset[attr]);for(const x of $(id).children)x.setAttribute('aria-pressed',String(x===b));beep('tap')});
 }
-segments('maps','map',v=>map=v);segments('levels','level',v=>level=v);
+function changeLevel(v){
+ if(!Object.hasOwn(levels,v))return;
+ level=v;try{localStorage.setItem('prism-level',v)}catch{}
+ for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===v));
+ for(const a of actors){if(!a.bot)continue;const ratio=a.hp/a.maxHp;a.maxHp=Math.round(a.h.hp*levels[v].hp);a.hp=Math.round(a.maxHp*ratio)}
+}
+segments('maps','map',v=>map=v);segments('levels','level',changeLevel);segments('pauseLevels','level',changeLevel);
 function soundLabel(){$('sound').textContent=sound?'🔊':'🔇';$('sound').setAttribute('aria-pressed',String(sound))}
 $('sound').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('prism-sound',sound?'on':'off')}catch{}soundLabel();if(sound)beep('tap')});
 $('start').addEventListener('click',start);$('rematch').addEventListener('click',start);
@@ -442,7 +449,7 @@ addEventListener('blur',()=>{keys.clear();if(mode==='playing')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')pause()});
 addEventListener('resize',resize);new ResizeObserver(resize).observe($('stage'));
 previewHero.scale.setScalar(1.32);$('cards').addEventListener('click',()=>previewHero.scale.setScalar(1.32));
-soundLabel();updateMenu();resize();
+changeLevel(level);soundLabel();updateMenu();resize();
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;const t=now/1000;
  if(mode==='menu'){
