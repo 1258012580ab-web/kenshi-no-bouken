@@ -13,15 +13,19 @@
 #mini{display:none;position:absolute;top:10px;right:10px;width:108px;height:132px;border:1px solid #d4eeff9c;border-radius:12px;background:#152a48dc;box-shadow:0 3px 12px #13234055;pointer-events:none}
 body.playing #mini{display:block}
 .difficultyChoice{display:grid;gap:7px;margin:14px 0;text-align:left}.difficultyChoice>span{font-size:.85rem;color:var(--muted);font-weight:850}.difficultyChoice .segments{flex-wrap:wrap}.difficultyChoice .segments button{flex:1}
+.modeHelp{color:var(--muted);font-size:.75rem;line-height:1.4;margin:0}.settings{align-items:end}
+#opponentSetting[hidden]{display:none!important}#opponent{font:inherit;font-size:.85rem;font-weight:800;color:var(--ink);background:#30476e;border:1px solid var(--line);border-radius:9px;padding:7px}
+#damageFlash{position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 55px 12px #ef4769aa;opacity:0;transition:opacity .18s}#damageFlash.hit{opacity:1;transition:none}
 @media(max-width:650px){#mini{width:78px;height:96px;top:6px;right:6px}.settings{flex-wrap:wrap}.settings #start{min-width:90px}.segments button{padding:6px 6px}}
 </style></head><body>
 <div id="stage"><canvas id="world" aria-label="3Dアリーナ"></canvas><canvas id="mini" width="216" height="264" aria-label="ミニマップ"></canvas></div>
 <main id="menu"><header class="menuHead"><div class="brand"><div class="brandMark">◆</div><div><strong>PRISM LEAGUE</strong><small>GEM ARENA 3D</small></div></div><button class="sound" id="sound" aria-label="音を切り替える">🔊</button></header>
 <section class="menuShow"><div class="heroInfo"><div class="eyebrow">FIGHTER SELECT</div><h1>ジェムアリーナ</h1><h2 id="heroName"></h2><p id="heroDesc"></p><div class="stats" id="stats"></div></div><div class="previewSpace"></div></section>
-<section class="menuBottom"><div><div class="sectionTitle">ファイターを選ぶ <small>タップで切り替え</small></div><div class="cards" id="cards"></div></div><div class="settings"><div class="setting"><span>アリーナ</span><div class="segments" id="maps"><button data-map="garden" aria-pressed="true">庭園</button><button data-map="ruins" aria-pressed="false">遺跡</button></div></div><div class="setting"><span>AIの強さ</span><div class="segments" id="levels"><button data-level="easy" aria-pressed="false">やさしい</button><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button><button data-level="master" aria-pressed="false">超最強</button></div></div><button class="primary" id="start">スタート ▶</button></div><p class="hint">宝石を10こ集めよう。移動して攻撃ボタンを長押し。攻撃ボタンを引くと方向をねらえるよ。PCは WASD・クリック・Shift・E。</p></section></main>
+<section class="menuBottom"><div><div class="sectionTitle">ファイターを選ぶ <small>タップで切り替え</small></div><div class="cards" id="cards"></div></div><div class="settings"><div class="setting"><span>対戦モード</span><div class="segments" id="matchModes"><button data-match="gems" aria-pressed="true">宝石バトル</button><button data-match="duel" aria-pressed="false">1対1</button></div></div><div class="setting"><span>アリーナ</span><div class="segments" id="maps"><button data-map="garden" aria-pressed="true">庭園</button><button data-map="ruins" aria-pressed="false">遺跡</button></div></div><div class="setting"><span>AIの強さ</span><div class="segments" id="levels"><button data-level="easy" aria-pressed="false">やさしい</button><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button><button data-level="master" aria-pressed="false">超最強</button></div></div><button class="primary" id="start">スタート ▶</button></div><p class="modeHelp" id="modeHelp">宝石を10こ集めよう。</p><p class="hint">移動して攻撃ボタンを長押し。攻撃ボタンを引くと方向をねらえるよ。PCは WASD・クリック・Shift・E。</p></section></main>
+<div class="setting" id="opponentSetting" hidden><label for="opponent" class="eyebrow">AIの相手</label><select id="opponent"><option value="auto">おまかせ</option><option value="kai">カイ</option><option value="rio">リオ</option><option value="gou">ゴウ</option><option value="mina">ミナ</option></select></div>
 <header id="hud" hidden><div class="hudStat"><small id="heroHud">HP</small><strong id="hpText">120 / 120</strong><div class="hudHp"><i id="hpFill"></i></div></div><div class="hudCenter"><small>のこり</small><strong id="clock">1:45</strong></div><div class="hudRight"><small id="lead">ジェム</small><strong class="scorePill" id="score">◆ 0 / 10</strong></div><button class="pauseBtn" id="pause" aria-label="一時停止">Ⅱ</button></header>
 <footer id="controls" hidden><div class="stick" id="moveStick" aria-label="移動スティック"><i class="knob"></i><span class="stickLabel">移動</span></div><div class="controlHelp">WASD / 矢印で移動<br>クリックで攻撃 · Shiftで回避 · Eで必殺</div><div class="actions"><button class="action" id="dash"><b>➜</b>回避</button><button class="action" id="special"><b>✦</b><span id="charge">0%</span></button><button class="aimStick" id="attack" aria-label="攻撃。引いてねらう"><i class="knob"></i><span>攻撃</span></button></div></footer>
-<div class="notice" id="notice" role="status"></div>
+<div id="damageFlash" aria-hidden="true"></div><div class="notice" id="notice" role="status"></div>
 <section class="modal" id="pauseModal" hidden><div class="panel modalBox"><div class="eyebrow">PAUSED</div><h2>一時停止</h2><div class="difficultyChoice"><span>AIの強さを変更</span><div class="segments" id="pauseLevels"><button data-level="easy" aria-pressed="false">やさしい</button><button data-level="normal" aria-pressed="false">ふつう</button><button data-level="hard" aria-pressed="true">強い</button><button data-level="expert" aria-pressed="false">最強</button><button data-level="master" aria-pressed="false">超最強</button></div><span>再開すると新しい強さになるよ。</span></div><div class="modalActions"><button class="primary" id="resume">つづける</button><button class="secondary" id="toMenu">キャラ選択へ</button></div></div></section>
 <section class="modal" id="result" hidden><div class="panel modalBox"><div class="eyebrow">MATCH RESULT</div><h2 id="resultTitle"></h2><p id="resultText"></p><div class="modalActions"><button class="primary" id="rematch">もう一回</button><button class="secondary" id="resultMenu">キャラ選択へ</button></div></div></section>
 <script type="module">
@@ -33,12 +37,12 @@ const heroes=[
  {id:'gou',name:'ゴウ',type:'守護者',icon:'⬢',color:'#56bd82',trim:'#d1f58a',hp:155,speed:4.25,damage:39,rate:.9,range:8,style:'heavy',desc:'体力が高く、一撃が重い。必殺は守りを固めて周囲を攻撃する。',skill:'守護バースト'},
  {id:'mina',name:'ミナ',type:'疾風',icon:'ϟ',color:'#cc6bc9',trim:'#ffd28e',hp:85,speed:6.4,damage:15,rate:.24,range:8,style:'rapid',desc:'すばやい移動と連続攻撃が得意。必殺は扇状に広がる光の波。',skill:'疾風ラッシュ'}
 ];
-const levels={easy:{hp:.75,rate:1.65,aim:.36,speed:.70,dodge:.10},normal:{hp:.9,rate:1.3,aim:.20,speed:.83,dodge:.25},hard:{hp:1,rate:1,aim:.11,speed:.93,dodge:.65},expert:{hp:1.12,rate:.82,aim:.045,speed:1.02,dodge:.92},master:{hp:1.2,rate:.72,aim:.018,speed:1.08,dodge:1}};
+const levels={easy:{hp:.62,damage:.32,rate:1.8,aim:.40,speed:.65,dodge:.08},normal:{hp:.72,damage:.48,rate:1.45,aim:.25,speed:.77,dodge:.20},hard:{hp:.85,damage:.58,rate:1.15,aim:.15,speed:.88,dodge:.42},expert:{hp:.97,damage:.68,rate:.97,aim:.08,speed:.96,dodge:.65},master:{hp:1.05,damage:.78,rate:.85,aim:.04,speed:1,dodge:.80}};
 const layouts={
  garden:[[-6.8,-8,3,1.3,'leaf'],[6.8,-8,3,1.3,'leaf'],[-6.8,8,3,1.3,'leaf'],[6.8,8,3,1.3,'leaf'],[-3.4,-3.7,1.4,3,'stone'],[3.4,3.7,1.4,3,'stone'],[3.8,-3.8,2.8,1.25,'leaf'],[-3.8,3.8,2.8,1.25,'leaf']],
  ruins:[[-7.5,-7,1.6,3.3,'stone'],[7.5,7,1.6,3.3,'stone'],[7.5,-7,1.6,3.3,'stone'],[-7.5,7,1.6,3.3,'stone'],[-3,-4.8,3,1.3,'stone'],[3,4.8,3,1.3,'stone'],[4,-1,1.4,2.8,'crystal'],[-4,1,1.4,2.8,'crystal']]
 };
-let hero=heroes[0], map='garden', level='hard', mode='menu', sound=true;
+let hero=heroes[0], map='garden', level='normal', matchType='gems', mode='menu', sound=true;
 try{sound=localStorage.getItem('prism-sound')!=='off';const saved=localStorage.getItem('prism-level');if(saved&&Object.hasOwn(levels,saved))level=saved}catch{}
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
@@ -132,7 +136,7 @@ function buildArena(){
 buildArena();
 const dyn=group(world), actors=[], gems=[], shots=[], effects=[];
 const keys=new Set(), moveInput=V(), aimInput=V(), ray=new T.Raycaster(), floorPlane=new T.Plane(new T.Vector3(0,1,0),0), hitPoint=new T.Vector3();
-let player=null, time=105, spawnClock=3.2, elapsed=0, attackHeld=false, mouseHeld=false, aimActive=false, pointerAim=null, noticeTimer=0, audioCtx=null, last=performance.now(), accumulator=0, resultWinner=null, camX=0,camZ=0,viewHeight=15.5,miniClock=0;
+let player=null, time=105, spawnClock=3.2, elapsed=0, attackHeld=false, mouseHeld=false, aimActive=false, pointerAim=null, noticeTimer=0, damageTimer=0, audioCtx=null, last=performance.now(), accumulator=0, resultWinner=null, camX=0,camZ=0,viewHeight=15.5,miniClock=0;
 function blocked(x,z,r=.43){if(x< -10.55+r-.43||x>10.55-r+.43||z< -12.55+r-.43||z>12.55-r+.43)return true;return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)}
 function slide(a,dx,dz){let x=clamp(a.x+dx,-10.55,10.55),z=clamp(a.z+dz,-12.55,12.55);if(!blocked(x,a.z))a.x=x;if(!blocked(a.x,z))a.z=z}
 function clearLine(a,b,r=.12){const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/.35);for(let i=1;i<n;i++)if(blocked(a.x+dx*i/n,a.z+dz*i/n,r))return false;return true}
@@ -165,6 +169,7 @@ function beep(kind){
  }catch{}
 }
 function notify(s){$('notice').textContent=s;$('notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1450)}
+function flashDamage(){$('damageFlash').classList.add('hit');clearTimeout(damageTimer);damageTimer=setTimeout(()=>$('damageFlash').classList.remove('hit'),110)}
 function actorLabel(root,name,bot){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
  g.fillStyle=bot?'#582a43':'#123e53';g.fillRect(3,5,250,54);g.fillStyle=bot?'#ff94a8':'#7fffe4';g.fillRect(3,5,6,54);
@@ -178,7 +183,7 @@ function makeActor(h,id,name,x,z,bot){
  bill.position.y=2.22;box(bill,1.1,.115,.05,'#25304e');const fill=box(bill,1,.075,.06,bot?'#ff7887':'#75f6bd',0,0,.025);
  const arrow=mesh(root,new T.ConeGeometry(.14,.25,4),bot?'#ff7887':'#8af6df',0,2.48,0,.35);arrow.rotation.z=Math.PI;
  actorLabel(root,bot?name:'YOU ・ '+name,bot);
- const a={h,id,name,bot,root,model,bill,fill,arrow,x,z,dx:0,dz:bot?1:-1,hp:Math.round(h.hp*factor),maxHp:Math.round(h.hp*factor),gems:0,charge:0,cd:0,dashCd:0,dashTime:0,inv:0,shield:0,respawn:0,alive:true,attackAnim:0,lastHit:0,think:0,pathTime:0,path:[],goal:null,strafe:Math.random()<.5?-1:1};
+ const a={h,id,name,bot,root,model,bill,fill,arrow,x,z,dx:0,dz:bot?1:-1,hp:Math.round(h.hp*factor),maxHp:Math.round(h.hp*factor),gems:0,kos:0,charge:0,cd:0,dashCd:0,dashTime:0,inv:0,shield:0,respawn:0,alive:true,attackAnim:0,lastHit:0,think:0,pathTime:0,path:[],goal:null,strafe:Math.random()<.5?-1:1};
  return a;
 }
 function addGem(x,z){
@@ -199,11 +204,12 @@ function wave(a,r,c,arc=Math.PI*2){
 }
 function hurt(a,damage,owner){
  if(!a.alive||a.inv>0||a===owner)return;
- const amount=a.shield>0?Math.round(damage*.38):damage;a.hp=Math.max(0,a.hp-amount);a.lastHit=elapsed;
+ const scale=owner?.bot&&a===player?levels[level].damage:owner===player&&a.bot?1.35:1;
+ const amount=Math.max(1,Math.round(damage*scale*(a.shield>0?.38:1)));a.hp=Math.max(0,a.hp-amount);a.lastHit=elapsed;
  if(owner)owner.charge=Math.min(100,owner.charge+18);
- burst(a.x,a.z,a.bot?'#ff899c':'#a3ffdd',5);if(a===player)beep('hit');
+ burst(a.x,a.z,a.bot?'#ff899c':'#a3ffdd',5);if(a===player){beep('hit');flashDamage()}
  if(a.hp>0)return;
- a.alive=false;a.root.visible=false;a.respawn=2.4;a.charge=Math.max(0,a.charge-20);
+ a.alive=false;a.root.visible=false;a.respawn=2.4;a.charge=Math.max(0,a.charge-20);if(owner)owner.kos++;
  const n=a.gems;a.gems=0;for(let i=0;i<n;i++){const ang=i*2.399,r=.5+Math.sqrt(i)*.38;addGem(a.x+Math.cos(ang)*r,a.z+Math.sin(ang)*r)}
  burst(a.x,a.z,'#ffd77c',16);if(a===player)notify('復活まで 2秒');else if(owner===player){notify(a.name+' をたおした！');beep('hit')}
 }
@@ -212,12 +218,12 @@ function targetFor(a,range=Infinity){
  for(const b of actors){if(b===a||!b.alive)continue;const d=distance(a,b);if(d<best&&clearLine(a,b)){best=d;target=b}}
  return target;
 }
-function addShot(a,dir,damage,range,c,wide=0){
+function addShot(a,dir,damage,range,c,wide=0,volley=new Set()){
  const ang=Math.atan2(dir.x,dir.z)+wide,dx=Math.sin(ang),dz=Math.cos(ang),root=group(dyn);
  root.position.set(a.x+dx*.55,.86,a.z+dz*.55);
  mesh(root,new T.SphereGeometry(.145,9,7),c,0,0,0,.9);
  const halo=mesh(root,new T.TorusGeometry(.18,.026,5,12),c,0,0,-.06,.6);halo.rotation.y=Math.PI;
- shots.push({root,x:root.position.x,z:root.position.z,dx,dz,speed:13,life:range/13,damage,owner:a});
+ const speed=a.bot?13:15;shots.push({root,x:root.position.x,z:root.position.z,dx,dz,speed,life:range/speed,damage,owner:a,volley});
 }
 function fire(a,special=false,aim=null){
  if(!a.alive||(!special&&a.cd>0)||(special&&a.charge<100))return;
@@ -229,14 +235,14 @@ function fire(a,special=false,aim=null){
  if(special){a.charge=0;if(a===player){notify(h.skill+'！');beep('skill')}}
  else if(a===player)beep('tap');
  if(h.style==='arc'||special&&h.style==='heavy'){
-  const reach=special?4.1:h.range;wave(a,reach,color,special?Math.PI*2:Math.PI*1.05);
+  const reach=special?4.1:h.range+(a===player?.3:0);wave(a,reach,color,special?Math.PI*2:Math.PI*1.05);
   if(special&&h.style==='heavy')a.shield=2.8;
   for(const b of actors){if(b===a||!b.alive||distance(a,b)>reach||!clearLine(a,b))continue;
    const d=norm(b.x-a.x,b.z-a.z);if(special||d.x*dir.x+d.z*dir.z>-.08)hurt(b,special?h.damage*1.9:h.damage,a);
   }
  }else{
-  const count=special?(h.style==='rapid'?7:5):1;
-  for(let i=0;i<count;i++)addShot(a,dir,special?Math.round(h.damage*.8):h.damage,range+1,color,(i-(count-1)/2)*(h.style==='rapid'?.095:.145));
+  const count=special?(h.style==='rapid'?7:5):1,volley=new Set();
+  for(let i=0;i<count;i++)addShot(a,dir,special?Math.round(h.damage*1.55):h.damage,range+1,color,(i-(count-1)/2)*(h.style==='rapid'?.095:.145),volley);
   if(special&&h.style==='rapid')a.dashCd=Math.min(a.dashCd,.2);
  }
 }
@@ -251,7 +257,7 @@ function botThink(a,dt){
  const cfg=levels[level];a.think-=dt;a.pathTime-=dt;
  if(a.think<=0){
   a.think=.18+Math.random()*.09;
-  let enemy=targetFor(a,14);const pd=player?.alive?distance(a,player):Infinity;
+  let enemy=matchType==='duel'&&player?.alive?player:targetFor(a,14);const pd=player?.alive?distance(a,player):Infinity;
   if(player?.alive&&pd<13&&(player.gems>=a.gems||pd<8))enemy=player;
   a.enemy=enemy;const gem=nearestGem(a),d=enemy?distance(a,enemy):Infinity;
   const engage=enemy&&d<(a.h.style==='arc'?6:Math.min(a.h.range+1,11))&&clearLine(a,enemy);
@@ -272,7 +278,7 @@ function botThink(a,dt){
 function stepActor(a,dt){
  if(!a.alive){a.respawn-=dt;if(a.respawn<=0){const sp=a===player?V(0,10):[V(-8,-10),V(8,-10),V(0,-10)][a.id-1];a.x=sp.x;a.z=sp.z;a.hp=a.maxHp;a.alive=true;a.root.visible=true;a.inv=1.4;a.lastHit=elapsed}return}
  a.cd=Math.max(0,a.cd-dt);a.dashCd=Math.max(0,a.dashCd-dt);a.inv=Math.max(0,a.inv-dt);a.shield=Math.max(0,a.shield-dt);a.attackAnim=Math.max(0,a.attackAnim-dt);
- if(elapsed-a.lastHit>4&&a.hp<a.maxHp)a.hp=Math.min(a.maxHp,a.hp+dt*9);
+ if(elapsed-a.lastHit>(a.bot?8:3)&&a.hp<a.maxHp)a.hp=Math.min(a.maxHp,a.hp+dt*(a.bot?3:12));
  let dir=V(),speed=a.h.speed*(a.bot?levels[level].speed:1);
  if(a.bot){
   botThink(a,dt);
@@ -302,39 +308,40 @@ function setMode(m){
  resize();
 }
 function start(){
- clearMatch();buildArena();time=105;elapsed=0;spawnClock=3.2;accumulator=0;resultWinner=null;camX=0;camZ=10;miniClock=0;
+ clearMatch();buildArena();time=matchType==='duel'?90:105;elapsed=0;spawnClock=3.2;accumulator=0;resultWinner=null;camX=0;camZ=10;miniClock=0;
  player=makeActor(hero,0,hero.name,0,10,false);actors.push(player);
  const options=heroes.filter(h=>h!==hero),spawns=[[-8,-10],[8,-10],[0,-10]];
- options.forEach((h,i)=>actors.push(makeActor(h,i+1,['SPARK','MOSS','NOVA'][i],spawns[i][0],spawns[i][1],true)));
- for(const [x,z] of [[-5,9],[5,9],[-8,0],[8,0],[0,0],[-5,-9],[5,-9]])addGem(x,z);
+ const chosen=matchType==='duel'?heroes.find(h=>h.id===$('opponent').value)||options[Math.floor(Math.random()*options.length)]:null;
+ (chosen?[chosen]:options).forEach((h,i)=>actors.push(makeActor(h,i+1,matchType==='duel'?'AI・'+h.name:['SPARK','MOSS','NOVA'][i],matchType==='duel'?0:spawns[i][0],spawns[i][1],true)));
+ if(matchType==='gems')for(const [x,z] of [[-5,9],[5,9],[-8,0],[8,0],[0,0],[-5,-9],[5,-9]])addGem(x,z);
  setMode('playing');beep('tap');notify('バトルスタート！');hud();
 }
 function finishMatch(){
  if(mode!=='playing')return;
- const sorted=[...actors].sort((a,b)=>b.gems-a.gems),top=sorted[0].gems,leaders=sorted.filter(a=>a.gems===top);
+ const points=a=>matchType==='duel'?a.kos:a.gems,sorted=[...actors].sort((a,b)=>points(b)-points(a)),top=points(sorted[0]),leaders=sorted.filter(a=>points(a)===top);
  resultWinner=leaders.length===1?leaders[0]:null;
  $('resultTitle').textContent=resultWinner===player?'しょうり！':resultWinner?'おしい！':'ひきわけ！';
- $('resultText').textContent=sorted.map(a=>a.name+' ◆'+a.gems).join('　');
+ $('resultText').textContent=sorted.map(a=>a.name+(matchType==='duel'?' KO ':' ◆')+points(a)).join('　');
  setMode('result');if(resultWinner===player)beep('win');
 }
 function hud(){
  if(!player)return;
- $('heroHud').textContent=hero.name+' ・ HP';$('hpText').textContent=Math.ceil(player.hp)+' / '+player.maxHp;
+ $('heroHud').textContent=hero.name+' ・ HP';$('hpText').textContent=player.alive?Math.ceil(player.hp)+' / '+player.maxHp:'復活まで '+Math.ceil(player.respawn)+'秒';
  $('hpFill').style.width=100*player.hp/player.maxHp+'%';$('hpFill').style.background=player.shield>0?'#a6d5ff':'linear-gradient(90deg,#5de6ab,#c7f780)';
  const sec=Math.max(0,Math.ceil(time));$('clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
- $('score').textContent='◆ '+player.gems+' / 10';const leader=[...actors].sort((a,b)=>b.gems-a.gems)[0];
- $('lead').textContent=leader&&leader.gems>player.gems?leader.name+' がリード':'ジェム';
+ if(matchType==='duel'){$('score').textContent='KO '+player.kos+' / 3';$('lead').textContent='相手 KO '+(actors[1]?.kos||0)}
+ else{$('score').textContent='◆ '+player.gems+' / 10';const leader=[...actors].sort((a,b)=>b.gems-a.gems)[0];$('lead').textContent=leader&&leader.gems>player.gems?leader.name+' がリード':'ジェム'}
  $('charge').textContent=player.charge>=100?'発動！':Math.floor(player.charge)+'%';$('special').disabled=player.charge<100||!player.alive;
  $('dash').disabled=player.dashCd>0||!player.alive;$('attack').querySelector('span').textContent=hero.style==='arc'?'斬る':'攻撃';
 }
 function step(dt){
  elapsed+=dt;time=Math.max(0,time-dt);
- spawnClock-=dt;if(spawnClock<=0){spawnClock=3.2;if(gems.length<19){for(let i=0;i<16;i++){const x=(Math.random()-.5)*12,z=(Math.random()-.5)*16;if(!blocked(x,z,.3)&&gems.every(g=>distance(g,{x,z})>1)){addGem(x,z);break}}}}
+ spawnClock-=dt;if(matchType==='gems'&&spawnClock<=0){spawnClock=3.2;if(gems.length<19){for(let i=0;i<16;i++){const x=(Math.random()-.5)*12,z=(Math.random()-.5)*16;if(!blocked(x,z,.3)&&gems.every(g=>distance(g,{x,z})>1)){addGem(x,z);break}}}}
  for(const a of actors)stepActor(a,dt);
  for(let i=shots.length-1;i>=0;i--){
   const s=shots[i];s.life-=dt;s.x+=s.dx*s.speed*dt;s.z+=s.dz*s.speed*dt;s.root.position.set(s.x,.86,s.z);
   let gone=s.life<=0||blocked(s.x,s.z,.11);
-  if(!gone)for(const a of actors){if(a!==s.owner&&a.alive&&a.inv<=0&&distance(a,s)<.62){hurt(a,s.damage,s.owner);gone=true;break}}
+  if(!gone)for(const a of actors){if(a!==s.owner&&a.alive&&a.inv<=0&&distance(a,s)<(s.owner===player?.78:.62)){if(!s.volley.has(a)){s.volley.add(a);hurt(a,s.damage,s.owner)}gone=true;break}}
   if(gone){disposeGroup(s.root);shots.splice(i,1)}
  }
  for(let i=gems.length-1;i>=0;i--){
@@ -346,7 +353,7 @@ function step(dt){
   else{e.dy-=8*dt;e.m.position.x+=e.dx*dt;e.m.position.z+=e.dz*dt;e.m.position.y+=e.dy*dt;e.m.rotation.x+=dt*5;e.m.scale.setScalar(Math.max(.05,e.life/e.max))}
   if(e.life<=0){e.m.removeFromParent();if(e.m.geometry)e.m.geometry.dispose();else e.m.traverse(o=>{if(o.geometry)o.geometry.dispose()});effects.splice(i,1)}
  }
- if(actors.some(a=>a.gems>=10)||time<=0)finishMatch();
+ if(actors.some(a=>matchType==='duel'?a.kos>=3:a.gems>=10)||time<=0)finishMatch();
 }
 function drawMini(){
  const c=$('mini'),g=c.getContext('2d'),sx=x=>15+(x+11)/22*186,sz=z=>15+(z+13)/26*234;
@@ -406,7 +413,13 @@ function changeLevel(v){
  for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===v));
  for(const a of actors){if(!a.bot)continue;const ratio=a.hp/a.maxHp;a.maxHp=Math.round(a.h.hp*levels[v].hp);a.hp=Math.round(a.maxHp*ratio)}
 }
-segments('maps','map',v=>map=v);segments('levels','level',changeLevel);segments('pauseLevels','level',changeLevel);
+$('start').before($('opponentSetting'));
+function changeMatchType(v){
+ if(v!=='gems'&&v!=='duel')return;
+ matchType=v;$('opponentSetting').hidden=v!=='duel';
+ $('modeHelp').textContent=v==='duel'?'AIと1対1。先に3回たおすと勝ち。制限時間は90秒。':'宝石を10こ集めよう。';
+}
+segments('matchModes','match',changeMatchType);segments('maps','map',v=>map=v);segments('levels','level',changeLevel);segments('pauseLevels','level',changeLevel);
 function soundLabel(){$('sound').textContent=sound?'🔊':'🔇';$('sound').setAttribute('aria-pressed',String(sound))}
 $('sound').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('prism-sound',sound?'on':'off')}catch{}soundLabel();if(sound)beep('tap')});
 $('start').addEventListener('click',start);$('rematch').addEventListener('click',start);
